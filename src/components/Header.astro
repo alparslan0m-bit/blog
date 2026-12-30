@@ -1,0 +1,321 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
+import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+import IconSearch from "@/assets/icons/IconSearch.svg";
+import IconMoon from "@/assets/icons/IconMoon.svg";
+import IconX from "@/assets/icons/IconX.svg";
+import { stripBase, stripLocale } from "@/utils/withBase";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const { site, features } = config;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const relativePath = stripBase(Astro.url.pathname);
+const pathWithoutTrailingSlash =
+  relativePath.endsWith("/") && relativePath !== "/"
+    ? relativePath.slice(0, -1)
+    : relativePath;
+
+const currentPath = stripLocale(pathWithoutTrailingSlash, locale);
+
+const isActive = (path: string) => {
+  const currentPathArray = currentPath.split("/").filter(p => p.trim());
+  const pathArray = path.split("/").filter(p => p.trim());
+  return currentPath === path || currentPathArray[0] === pathArray[0];
+};
+---
+
+<a
+  id="skip-to-content"
+  href="#main-content"
+  class="bg-background text-accent border-border absolute inset-s-6 -top-full z-50 rounded-lg border px-3 py-2 text-sm font-medium shadow-md focus:top-3"
+>
+  {t.a11y.skipToContent}
+</a>
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 w-full border-b border-transparent backdrop-blur-md transition-[border-color,background-color] duration-200"
+  style="background-color: var(--header-bg);"
+>
+  <div class="app-layout flex h-16 items-center justify-between gap-4">
+    <!-- Wordmark -->
+    <a
+      href={getRelativeLocaleUrl(locale, "")}
+      class="font-editorial group flex items-center gap-2.5 text-[1.6rem] font-bold whitespace-nowrap text-foreground"
+    >
+      <span
+        aria-hidden="true"
+        class="bg-accent inline-block size-2 rounded-full transition-transform duration-200 group-hover:scale-125"
+      ></span>
+      <span>{site.title}</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav aria-label="التنقل الرئيسي" class="hidden items-center gap-1 sm:flex">
+      <a
+        href={getRelativeLocaleUrl(locale, "posts")}
+        class:list={[
+          "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+          { "active-nav text-foreground": isActive("/posts") },
+        ]}
+      >
+        {t.nav.posts}
+      </a>
+      <a
+        href={getRelativeLocaleUrl(locale, "tags")}
+        class:list={[
+          "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+          { "active-nav text-foreground": isActive("/tags") },
+        ]}
+      >
+        {t.nav.tags}
+      </a>
+      {
+        features.showArchives && (
+          <a
+            href={getRelativeLocaleUrl(locale, "archives")}
+            class:list={[
+              "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+              { "active-nav text-foreground": isActive("/archives") },
+            ]}
+          >
+            {t.nav.archives}
+          </a>
+        )
+      }
+      <a
+        href={getRelativeLocaleUrl(locale, "about")}
+        class:list={[
+          "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+          { "active-nav text-foreground": isActive("/about") },
+        ]}
+      >
+        {t.nav.about}
+      </a>
+
+      <div class="bg-border mx-2 h-4 w-px" aria-hidden="true"></div>
+
+      <!-- Command Palette Search Trigger -->
+      <button
+        type="button"
+        data-open-cmd
+        aria-label="بحث سريع (Ctrl+K)"
+        title="بحث سريع (Ctrl+K أو /)"
+        class="press-subtle border-border bg-surface/80 text-muted-foreground hover:border-foreground/25 hover:text-foreground flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors duration-150"
+      >
+        <IconSearch class="size-3.5" aria-hidden="true" />
+        <span class="hidden md:inline">{t.nav.search}</span>
+        <kbd
+          dir="ltr"
+          class="border-border bg-background text-muted-foreground rounded border px-1 py-px font-mono text-[10px] leading-tight"
+        >
+          ⌘K
+        </kbd>
+      </button>
+
+      {
+        features.lightAndDarkMode && (
+          <button
+            id="theme-btn"
+            type="button"
+            class="press-subtle text-muted-foreground hover:bg-surface hover:text-foreground relative ms-1 flex size-8 items-center justify-center rounded-lg transition-colors duration-150"
+            title={t.a11y.toggleTheme}
+            aria-label="تبديل المظهر"
+            aria-live="polite"
+          >
+            <IconMoon class="size-4.5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
+            <IconSunHigh class="absolute size-4.5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
+          </button>
+        )
+      }
+    </nav>
+
+    <!-- Mobile Controls -->
+    <div class="flex items-center gap-1 sm:hidden">
+      <button
+        type="button"
+        data-open-cmd
+        aria-label={t.nav.search}
+        class="press-subtle text-muted-foreground hover:bg-surface hover:text-foreground flex size-9 items-center justify-center rounded-lg"
+      >
+        <IconSearch class="size-5" aria-hidden="true" />
+      </button>
+      {
+        features.lightAndDarkMode && (
+          <button
+            id="theme-btn-mobile"
+            type="button"
+            class="press-subtle text-muted-foreground hover:bg-surface hover:text-foreground relative flex size-9 items-center justify-center rounded-lg"
+            title={t.a11y.toggleTheme}
+            aria-label={t.a11y.toggleTheme}
+          >
+            <IconMoon class="size-5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
+            <IconSunHigh class="absolute size-5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
+          </button>
+        )
+      }
+      <button
+        id="menu-btn"
+        type="button"
+        class="press-subtle text-foreground hover:bg-surface flex size-9 items-center justify-center rounded-lg"
+        aria-label={t.a11y.openMenu}
+        aria-expanded="false"
+        aria-controls="menu-items"
+        data-label-open={t.a11y.openMenu}
+        data-label-close={t.a11y.closeMenu}
+      >
+        <IconX id="close-icon" class="hidden size-5" />
+        <IconMenuDeep id="menu-icon" class="size-5" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div
+    id="menu-items"
+    class="border-border bg-background/98 hidden border-t px-5 pt-2 pb-5 sm:hidden"
+  >
+    <nav aria-label="قائمة الجوال" class="flex flex-col gap-1">
+      <a
+        href={getRelativeLocaleUrl(locale, "posts")}
+        class:list={[
+          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+          isActive("/posts")
+            ? "bg-accent-soft text-accent"
+            : "text-foreground hover:bg-surface",
+        ]}
+      >
+        {t.nav.posts}
+      </a>
+      <a
+        href={getRelativeLocaleUrl(locale, "tags")}
+        class:list={[
+          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+          isActive("/tags")
+            ? "bg-accent-soft text-accent"
+            : "text-foreground hover:bg-surface",
+        ]}
+      >
+        {t.nav.tags}
+      </a>
+      {
+        features.showArchives && (
+          <a
+            href={getRelativeLocaleUrl(locale, "archives")}
+            class:list={[
+              "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              isActive("/archives")
+                ? "bg-accent-soft text-accent"
+                : "text-foreground hover:bg-surface",
+            ]}
+          >
+            {t.nav.archives}
+          </a>
+        )
+      }
+      <a
+        href={getRelativeLocaleUrl(locale, "about")}
+        class:list={[
+          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+          isActive("/about")
+            ? "bg-accent-soft text-accent"
+            : "text-foreground hover:bg-surface",
+        ]}
+      >
+        {t.nav.about}
+      </a>
+      {
+        features.search !== false && (
+          <a
+            href={getRelativeLocaleUrl(locale, "search")}
+            class:list={[
+              "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              isActive("/search")
+                ? "bg-accent-soft text-accent"
+                : "text-foreground hover:bg-surface",
+            ]}
+          >
+            {t.nav.search}
+          </a>
+        )
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  function initHeader() {
+    const header = document.getElementById("site-header");
+    const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
+    const menuItems = document.querySelector("#menu-items");
+    const menuIcon = document.querySelector("#menu-icon");
+    const closeIcon = document.querySelector("#close-icon");
+    const mobileThemeBtn = document.querySelector("#theme-btn-mobile");
+    const desktopThemeBtn = document.querySelector<HTMLButtonElement>("#theme-btn");
+
+    const updateScrollBorder = () => {
+      if (!header) return;
+      header.classList.toggle("border-border", window.scrollY > 12);
+      header.classList.toggle("border-transparent", window.scrollY <= 12);
+    };
+    updateScrollBorder();
+    window.addEventListener("scroll", updateScrollBorder, { passive: true });
+
+    if (mobileThemeBtn && !mobileThemeBtn.hasAttribute("data-bound")) {
+      mobileThemeBtn.setAttribute("data-bound", "true");
+      mobileThemeBtn.addEventListener("click", () => {
+        desktopThemeBtn?.click();
+      });
+    }
+
+    if (menuBtn && menuItems && menuIcon && closeIcon && !menuBtn.hasAttribute("data-bound")) {
+      menuBtn.setAttribute("data-bound", "true");
+      const openLabel = menuBtn.dataset.labelOpen ?? "فتح القائمة";
+      const closeLabel = menuBtn.dataset.labelClose ?? "إغلاق القائمة";
+
+      menuBtn.addEventListener("click", () => {
+        const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
+        menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
+        menuBtn.setAttribute("aria-label", openMenu ? openLabel : closeLabel);
+        menuItems.classList.toggle("hidden");
+        menuIcon.classList.toggle("hidden");
+        closeIcon.classList.toggle("hidden");
+      });
+    }
+
+    const skipLink = document.getElementById("skip-to-content");
+    if (skipLink && !skipLink.hasAttribute("data-bound")) {
+      skipLink.setAttribute("data-bound", "true");
+      skipLink.addEventListener("click", e => {
+        if (
+          e.defaultPrevented ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.button !== 0
+        )
+          return;
+        e.preventDefault();
+        const target = document.getElementById("main-content");
+        if (target) {
+          target.setAttribute("tabindex", "-1");
+          target.addEventListener(
+            "blur",
+            () => target.removeAttribute("tabindex"),
+            { once: true }
+          );
+          target.focus();
+          target.scrollIntoView();
+        }
+      });
+    }
+  }
+
+  initHeader();
+  document.addEventListener("astro:after-swap", initHeader);
+</script>

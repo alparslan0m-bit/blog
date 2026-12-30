@@ -1,0 +1,401 @@
+---
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getUniqueTags } from "@/utils/getUniqueTags";
+import { formatMinutesArabic, getReadingTimeMinutes } from "@/utils/getReadingTime";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const allPosts = getSortedPosts(await getCollection("posts"));
+const allTags = getUniqueTags(allPosts);
+
+type PaletteItem = {
+  type: "page" | "post" | "tag";
+  title: string;
+  subtitle: string;
+  href: string;
+  meta?: string;
+  keywords: string;
+};
+
+const pageItems: PaletteItem[] = [
+  {
+    type: "page",
+    title: "الرئيسية",
+    subtitle: "أحدث المقالات والمختارات",
+    href: getRelativeLocaleUrl(locale, ""),
+    keywords: "الرئيسية home main landing",
+  },
+  {
+    type: "page",
+    title: "جميع المقالات",
+    subtitle: `تصفّح جميع المقالات المنشورة (${allPosts.length})`,
+    href: getRelativeLocaleUrl(locale, "posts"),
+    keywords: "المقالات posts articles blog",
+  },
+  {
+    type: "page",
+    title: "الوسوم",
+    subtitle: `استكشف ${allTags.length} موضوعاً`,
+    href: getRelativeLocaleUrl(locale, "tags"),
+    keywords: "الوسوم tags topics",
+  },
+  ...(config.features.showArchives
+    ? [
+        {
+          type: "page" as const,
+          title: "الأرشيف",
+          subtitle: "الفهرس الزمني للمقالات",
+          href: getRelativeLocaleUrl(locale, "archives"),
+          keywords: "الأرشيف archives history",
+        },
+      ]
+    : []),
+  {
+    type: "page",
+    title: "عن المدونة",
+    subtitle: "نبذة عن الكاتب وهذه المساحة",
+    href: getRelativeLocaleUrl(locale, "about"),
+    keywords: "عن المدونة الكاتب about",
+  },
+  ...(config.features.search !== false
+    ? [
+        {
+          type: "page" as const,
+          title: "البحث النصي الكامل",
+          subtitle: "ابحث داخل فقرات جميع المقالات عبر Pagefind",
+          href: getRelativeLocaleUrl(locale, "search"),
+          keywords: "بحث search pagefind",
+        },
+      ]
+    : []),
+];
+
+const postItems: PaletteItem[] = allPosts.map(post => ({
+  type: "post",
+  title: post.data.title,
+  subtitle: post.data.description,
+  href: getPostUrl(post.id, post.filePath, locale),
+  meta: formatMinutesArabic(getReadingTimeMinutes(post.body), true),
+  keywords: `${post.data.title} ${post.data.description} ${post.data.tags.join(" ")}`,
+}));
+
+const tagItems: PaletteItem[] = allTags.map(({ tag, tagName }) => ({
+  type: "tag",
+  title: `#${tagName}`,
+  subtitle: "عرض جميع المقالات تحت هذا الوسم",
+  href: getRelativeLocaleUrl(locale, `tags/${tag}/`),
+  keywords: `وسم موضوع ${tagName} ${tag}`,
+}));
+
+const paletteData = [...postItems, ...pageItems, ...tagItems];
+const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
+---
+
+<dialog
+  id="cmd-palette"
+  dir="rtl"
+  aria-label="بحث سريع وتنقّل"
+  class="cmd-dialog m-auto w-[min(92vw,38rem)] overflow-hidden rounded-2xl border border-border bg-background/95 p-0 text-foreground shadow-2xl backdrop-blur-xl"
+>
+  <div class="flex items-center gap-3 border-b border-border px-4 py-3.5">
+    <svg
+      class="size-4.5 shrink-0 text-muted-foreground"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <input
+      id="cmd-input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="ابحث في المقالات أو الوسوم أو انتقل لصفحة..."
+      class="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+    />
+    <kbd
+      dir="ltr"
+      class="hidden shrink-0 rounded-md border border-border bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-block"
+    >
+      ESC
+    </kbd>
+  </div>
+
+  <div
+    id="cmd-results"
+    role="listbox"
+    aria-label="نتائج البحث"
+    class="max-h-[min(60dvh,24rem)] overflow-y-auto overscroll-contain p-2"
+  >
+  </div>
+
+  <div
+    class="flex items-center justify-between border-t border-border bg-surface/60 px-4 py-2 text-xs text-muted-foreground"
+  >
+    <div class="flex items-center gap-3">
+      <span class="flex items-center gap-1">
+        <kbd dir="ltr" class="rounded border border-border bg-background px-1 font-mono text-[11px]">↑↓</kbd>
+        تنقّل
+      </span>
+      <span class="flex items-center gap-1">
+        <kbd dir="ltr" class="rounded border border-border bg-background px-1 font-mono text-[11px]">↵</kbd>
+        فتح
+      </span>
+    </div>
+    <span>{allPosts.length} مقالات مفهرسة</span>
+  </div>
+</dialog>
+
+<script id="cmd-palette-data" type="application/json" is:inline set:html={jsonPayload} />
+
+<script>
+  type PaletteItem = {
+    type: "page" | "post" | "tag";
+    title: string;
+    subtitle: string;
+    href: string;
+    meta?: string;
+    keywords: string;
+  };
+
+  function initCommandPalette() {
+    const dialog = document.getElementById("cmd-palette") as HTMLDialogElement | null;
+    const input = document.getElementById("cmd-input") as HTMLInputElement | null;
+    const resultsEl = document.getElementById("cmd-results");
+    const dataEl = document.getElementById("cmd-palette-data");
+
+    if (!dialog || !input || !resultsEl || !dataEl) return;
+
+    let items: PaletteItem[] = [];
+    try {
+      items = JSON.parse(dataEl.textContent || "[]");
+    } catch {
+      items = [];
+    }
+
+    let filtered: PaletteItem[] = [];
+    let activeIndex = 0;
+
+    const groupLabel: Record<PaletteItem["type"], string> = {
+      post: "المقالات",
+      page: "الصفحات",
+      tag: "الوسوم",
+    };
+
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    function render(query: string) {
+      const q = query.trim().toLowerCase();
+      filtered = q
+        ? items.filter(
+            item =>
+              item.title.toLowerCase().includes(q) ||
+              item.subtitle.toLowerCase().includes(q) ||
+              item.keywords.toLowerCase().includes(q)
+          )
+        : [
+            ...items.filter(i => i.type === "post").slice(0, 5),
+            ...items.filter(i => i.type === "page"),
+            ...items.filter(i => i.type === "tag").slice(0, 6),
+          ];
+
+      activeIndex = 0;
+
+      if (filtered.length === 0) {
+        resultsEl!.innerHTML = `
+          <div class="px-4 py-10 text-center text-sm text-muted-foreground">
+            لا توجد نتائج مطابقة لعبارة <span class="font-medium text-foreground">"${escapeHtml(query)}"</span>.
+            <div class="mt-2 text-xs">جرّب كلمة أخرى أو اضغط Escape للإغلاق.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const order: PaletteItem["type"][] = ["post", "page", "tag"];
+      let globalIdx = 0;
+      let html = "";
+
+      for (const type of order) {
+        const group = filtered.filter(i => i.type === type);
+        if (!group.length) continue;
+
+        html += `<div class="px-3 pt-2.5 pb-1 text-xs font-semibold text-muted-foreground">${groupLabel[type]}</div>`;
+
+        for (const item of group) {
+          const isActive = globalIdx === activeIndex;
+          const icon =
+            type === "post"
+              ? `<svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`
+              : type === "tag"
+                ? `<svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg>`
+                : `<svg class="size-4 shrink-0 text-muted-foreground rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>`;
+
+          html += `
+            <a
+              href="${escapeHtml(item.href)}"
+              role="option"
+              data-cmd-idx="${globalIdx}"
+              aria-selected="${isActive ? "true" : "false"}"
+              class="cmd-item flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-100 ${isActive ? "bg-accent-soft text-accent" : "text-foreground hover:bg-surface"}"
+            >
+              <div class="flex min-w-0 items-center gap-3">
+                ${icon}
+                <div class="min-w-0">
+                  <div class="truncate font-medium">${escapeHtml(item.title)}</div>
+                  <div class="truncate text-xs text-muted-foreground">${escapeHtml(item.subtitle)}</div>
+                </div>
+              </div>
+              ${item.meta ? `<span class="shrink-0 text-xs text-muted-foreground">${escapeHtml(item.meta)}</span>` : ""}
+            </a>
+          `;
+          globalIdx++;
+        }
+      }
+
+      resultsEl!.innerHTML = html;
+    }
+
+    function updateActive() {
+      const links = resultsEl!.querySelectorAll<HTMLAnchorElement>(".cmd-item");
+      links.forEach(link => {
+        const idx = Number(link.dataset.cmdIdx);
+        const active = idx === activeIndex;
+        link.setAttribute("aria-selected", active ? "true" : "false");
+        link.classList.toggle("bg-accent-soft", active);
+        link.classList.toggle("text-accent", active);
+        if (active) {
+          link.scrollIntoView({ block: "nearest" });
+        }
+      });
+    }
+
+    function openPalette() {
+      if (dialog!.open) return;
+      input!.value = "";
+      render("");
+      dialog!.showModal();
+      input!.focus();
+    }
+
+    function closePalette() {
+      if (dialog!.open) dialog!.close();
+    }
+
+    document.querySelectorAll("[data-open-cmd]").forEach(btn => {
+      if (btn.getAttribute("data-cmd-bound") === "true") return;
+      btn.setAttribute("data-cmd-bound", "true");
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        openPalette();
+      });
+    });
+
+    if (dialog.getAttribute("data-cmd-init") === "true") return;
+    dialog.setAttribute("data-cmd-init", "true");
+
+    input.addEventListener("input", () => render(input.value));
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIndex = (activeIndex + 1) % filtered.length;
+          updateActive();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIndex = (activeIndex - 1 + filtered.length) % filtered.length;
+          updateActive();
+        }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const activeLink = resultsEl.querySelector<HTMLAnchorElement>(
+          `.cmd-item[data-cmd-idx="${activeIndex}"]`
+        );
+        if (activeLink) {
+          closePalette();
+          activeLink.click();
+        }
+      }
+    });
+
+    resultsEl.addEventListener("click", e => {
+      if ((e.target as HTMLElement).closest(".cmd-item")) {
+        closePalette();
+      }
+    });
+
+    dialog.addEventListener("click", e => {
+      if (e.target === dialog) closePalette();
+    });
+
+    if (!(window as unknown as { __cmdKeyBound?: boolean }).__cmdKeyBound) {
+      (window as unknown as { __cmdKeyBound?: boolean }).__cmdKeyBound = true;
+      document.addEventListener("keydown", e => {
+        const d = document.getElementById("cmd-palette") as HTMLDialogElement | null;
+        if (!d) return;
+
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (d.open) d.close();
+          else {
+            const inp = document.getElementById("cmd-input") as HTMLInputElement | null;
+            if (inp) {
+              inp.value = "";
+              inp.dispatchEvent(new Event("input"));
+            }
+            d.showModal();
+            inp?.focus();
+          }
+          return;
+        }
+
+        if (e.key === "/" && !d.open) {
+          const target = e.target as HTMLElement | null;
+          const isTyping =
+            target?.tagName === "INPUT" ||
+            target?.tagName === "TEXTAREA" ||
+            target?.isContentEditable;
+          if (!isTyping) {
+            e.preventDefault();
+            const inp = document.getElementById("cmd-input") as HTMLInputElement | null;
+            if (inp) {
+              inp.value = "";
+              inp.dispatchEvent(new Event("input"));
+            }
+            d.showModal();
+            inp?.focus();
+          }
+        }
+      });
+    }
+  }
+
+  initCommandPalette();
+  document.addEventListener("astro:after-swap", initCommandPalette);
+</script>
+
+<style is:global>
+  .cmd-dialog::backdrop {
+    background: rgb(13 16 23 / 0.48);
+    backdrop-filter: blur(4px);
+  }
+  .cmd-dialog[open] {
+    display: block;
+  }
+</style>

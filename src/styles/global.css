@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "./theme.css";
+@import "./typography.css";
+@import "rehype-callouts/theme/obsidian";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@layer base {
+  * {
+    @apply border-border outline-accent/75;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-muted) transparent;
+  }
+
+  html {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-image:
+      radial-gradient(
+        circle at 50% 0%,
+        color-mix(in oklab, var(--accent) 5%, transparent) 0%,
+        transparent 52%
+      );
+    background-attachment: fixed;
+  }
+
+  a,
+  button,
+  #main-content {
+    @apply outline-accent outline-offset-2 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility max-w-app {
+  @apply max-w-3xl;
+}
+
+@utility app-layout {
+  @apply max-w-app mx-auto w-full px-5 sm:px-6;
+}
+
+/* Editorial Arabic serif display utility — zero negative tracking for cursive joins */
+@utility font-editorial {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: 0;
+}
+
+/* Metadata utility using IBM Plex Sans Arabic with crisp tabular numerals */
+@utility font-meta {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+@utility active-nav {
+  @apply text-foreground relative font-semibold;
+}
+
+/* Tactile press feedback for interactive controls */
+.press-subtle {
+  transition: transform 150ms var(--ease-out-strong);
+}
+.press-subtle:active {
+  transform: scale(0.97);
+}
+
+/* Subtle staggered entrance — hero renders instantly at full opacity */
+@keyframes editorial-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-in > * {
+  animation: editorial-rise 300ms var(--ease-out-strong) both;
+}
+.stagger-in > *:nth-child(1) {
+  animation: none;
+  opacity: 1;
+}
+.stagger-in > *:nth-child(2) { animation-delay: 30ms; }
+.stagger-in > *:nth-child(3) { animation-delay: 60ms; }
+.stagger-in > *:nth-child(4) { animation-delay: 90ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-in > * {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .press-subtle:active {
+    transform: none;
+  }
+}
+
+/* Subtle paper-dot grid texture for spotlight cards */
+.dot-grid {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 12%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Subtle active nav underline indicator */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.5rem;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 200ms var(--ease-out-strong);
+}
+.nav-link.active-nav::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover::after {
+    transform: scaleX(0.65);
+  }
+  .nav-link.active-nav:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+:target {
+  scroll-margin-block: 5.5rem;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out-strong);
+}

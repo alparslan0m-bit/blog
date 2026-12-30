@@ -1,0 +1,228 @@
+@plugin "@tailwindcss/typography";
+
+@layer base {
+  /* ===== Arabic RTL Editorial Typography Overrides ===== */
+  .app-prose {
+    @apply prose max-w-none;
+    font-size: 1.08rem;
+    line-height: 1.92;
+    color: var(--foreground);
+    letter-spacing: 0;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    th {
+      @apply text-foreground;
+      letter-spacing: 0;
+    }
+
+    h1,
+    h2 {
+      font-family: var(--font-display), Georgia, serif;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      @apply mt-12 mb-4 border-b border-border/70 pb-2 text-[1.95rem] leading-[1.45] font-bold;
+    }
+
+    h3 {
+      @apply mt-8 mb-3 font-sans text-[1.2rem] leading-[1.55] font-semibold not-italic;
+    }
+
+    h4 {
+      @apply mt-6 mb-2 text-muted-foreground font-sans text-sm font-semibold;
+    }
+
+    p {
+      @apply text-foreground/92 my-5;
+    }
+
+    > p:first-of-type {
+      @apply text-[1.15rem] leading-[1.88] text-foreground;
+    }
+
+    strong {
+      @apply text-foreground font-semibold;
+    }
+
+    ol,
+    ul {
+      @apply text-foreground/92 my-5 space-y-2;
+    }
+
+    ul {
+      @apply overflow-x-clip;
+    }
+
+    li {
+      @apply marker:text-accent/85;
+    }
+
+    figcaption,
+    table {
+      @apply text-foreground;
+    }
+
+    a {
+      @apply text-accent font-medium wrap-break-word underline decoration-accent/35 decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-accent focus-visible:no-underline;
+    }
+
+    hr {
+      @apply my-10 border-border/80;
+    }
+
+    img {
+      @apply border-border/80 mx-auto my-8 rounded-xl border shadow-xs;
+    }
+
+    img[role="button"] {
+      @apply cursor-zoom-in transition-transform duration-200;
+
+      &:focus-visible {
+        @apply outline-2 outline-offset-2 outline-dashed;
+      }
+    }
+
+    figcaption {
+      @apply text-muted-foreground mt-2 text-center text-xs;
+    }
+
+    table {
+      @apply w-full border-collapse text-sm;
+
+      th,
+      td {
+        @apply border-border border-b px-4 py-3 text-start;
+      }
+
+      th {
+        @apply bg-surface/80 text-muted-foreground text-xs font-semibold;
+      }
+
+      tbody tr:last-child td {
+        @apply border-b-0;
+      }
+
+      th[align="center"],
+      td[align="center"] {
+        text-align: center;
+      }
+
+      th[align="right"],
+      td[align="right"] {
+        text-align: right;
+      }
+
+      th[align="left"],
+      td[align="left"] {
+        text-align: left;
+      }
+    }
+
+    .table-wrapper {
+      @apply outline-accent my-8 overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-dashed;
+
+      table {
+        @apply my-0;
+      }
+    }
+
+    /* Inline code stays crisp LTR inside Arabic prose */
+    code {
+      direction: ltr;
+      unicode-bidi: isolate;
+      @apply bg-surface text-foreground rounded-md border border-border/70 px-1.5 py-0.5 font-mono text-[0.84em] font-medium wrap-break-word before:content-none after:content-none;
+    }
+
+    kbd {
+      direction: ltr;
+      unicode-bidi: isolate;
+      @apply border-border bg-surface text-foreground rounded border px-1.5 py-0.5 font-mono text-[0.82em];
+    }
+
+    /* Code blocks always render LTR */
+    pre {
+      direction: ltr;
+      text-align: left;
+      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
+    }
+
+    .astro-code code {
+      @apply flex-[1_0_100%] rounded-none border-0 bg-inherit p-0 text-[0.86rem] leading-[1.7] font-normal;
+    }
+
+    blockquote {
+      @apply border-s-2 border-e-0 border-s-accent bg-surface/55 my-7 rounded-e-xl rounded-s-none px-5 py-4 not-italic text-foreground/90;
+      font-family: var(--font-display), Georgia, serif;
+      font-size: 1.32rem;
+      line-height: 1.8;
+    }
+
+    blockquote p {
+      @apply my-1;
+    }
+
+    .callout {
+      @apply my-7 rounded-xl border border-border/80 bg-surface/65;
+    }
+
+    details:not(.callout) {
+      @apply text-foreground my-4 inline-block cursor-pointer select-none [&_p]:hidden [&_ul]:my-0!;
+    }
+
+    summary {
+      @apply focus-visible:outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-dashed;
+    }
+
+    .heading-link {
+      @apply text-accent/70 font-mono text-base font-normal transition-opacity duration-150;
+    }
+  }
+
+  /* ===== Code Blocks & Syntax Highlighting (Always LTR) ===== */
+  .astro-code {
+    direction: ltr;
+    text-align: left;
+    @apply border-border flex rounded-xl border bg-(--shiki-light-bg) px-5 py-4 text-(--shiki-light) shadow-xs [&_span]:text-(--shiki-light);
+    font-family: var(--font-mono), monospace;
+  }
+
+  html[data-theme="dark"] .astro-code {
+    @apply bg-(--shiki-dark-bg) text-(--shiki-dark) [&_span]:text-(--shiki-dark);
+  }
+
+  .astro-code.has-title,
+  pre[data-title] {
+    border-top-left-radius: 0;
+  }
+
+  .astro-code {
+    .line.diff.add {
+      @apply relative inline-block w-full bg-emerald-500/14 before:absolute before:-left-3 before:font-semibold before:text-emerald-500 before:content-['+'];
+    }
+    .line.diff.remove {
+      @apply relative inline-block w-full bg-rose-500/14 before:absolute before:-left-3 before:font-semibold before:text-rose-500 before:content-['-'];
+    }
+    .line.highlighted {
+      @apply inline-block w-full bg-accent/10;
+    }
+    .highlighted-word {
+      @apply border-accent/40 bg-accent/10 rounded-sm border px-1 py-px;
+    }
+  }
+
+  .copy-code {
+    direction: rtl;
+    transition:
+      background-color 150ms var(--ease-out-strong),
+      color 150ms var(--ease-out-strong),
+      border-color 150ms var(--ease-out-strong),
+      transform 120ms var(--ease-out-strong);
+  }
+  .copy-code:active {
+    transform: scale(0.95);
+  }
+}

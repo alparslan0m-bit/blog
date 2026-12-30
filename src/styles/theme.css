@@ -1,0 +1,59 @@
+/* Register design tokens for Tailwind v4 */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+
+  --font-display: var(--font-amiri);
+  --font-sans: var(--font-ibm-plex-sans-arabic);
+  --font-mono: var(--font-google-sans-code);
+  --font-app: var(--font-ibm-plex-sans-arabic);
+}
+
+/* Light theme — Crisp Archival Paper + International Cobalt */
+:root,
+[data-theme="light"] {
+  --background: #fbfbfd;
+  --surface: #f2f4f9;
+  --surface-hover: #eaedf5;
+  --foreground: #14171f;
+  --accent: #0b5fff;
+  --accent-soft: color-mix(in oklab, #0b5fff 9%, transparent);
+  --accent-foreground: #ffffff;
+  --muted: #e5e8f0;
+  --muted-foreground: #555e72;
+  --border: #dfe4ee;
+  --header-bg: color-mix(in oklab, #fbfbfd 84%, transparent);
+  --shadow-card: 0 1px 2px rgb(20 23 31 / 0.04), 0 8px 24px -16px rgb(20 23 31 / 0.12);
+  --shadow-card-hover: 0 4px 12px -4px rgb(11 95 255 / 0.12), 0 16px 32px -18px rgb(20 23 31 / 0.16);
+}
+
+/* Dark theme — Midnight Blueprint + Warm Signal Amber */
+[data-theme="dark"] {
+  --background: #0d1017;
+  --surface: #141923;
+  --surface-hover: #1a2130;
+  --foreground: #e9edf5;
+  --accent: #ff7e33;
+  --accent-soft: color-mix(in oklab, #ff7e33 12%, transparent);
+  --accent-foreground: #0d1017;
+  --muted: #1f2636;
+  --muted-foreground: #8f9ab2;
+  --border: #232b3d;
+  --header-bg: color-mix(in oklab, #0d1017 82%, transparent);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 28px -18px rgb(0 0 0 / 0.55);
+  --shadow-card-hover: 0 4px 16px -6px rgb(255 126 51 / 0.18), 0 18px 36px -18px rgb(0 0 0 / 0.65);
+}
+
+/* Motion & easing tokens */
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
