@@ -4,7 +4,7 @@ export default defineAstroPaperConfig({
   site: {
     // 1. عدّل هذه الأسطر الأربعة ببياناتك الشخصية
     url: "https://hawamish.example/",
-    title: "هوامش.",
+    title: "شيهو 27",
     description:
       "مقالات وملاحظات في بناء البرمجيات الهادئة، وتصميم الواجهات، والأفكار التي تستحق البقاء.",
     author: "اسمك هنا",
