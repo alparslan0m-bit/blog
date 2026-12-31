@@ -13,7 +13,18 @@ type Props = {
 const { hideEditPost, post, class: className = "" } = Astro.props;
 
 const editPost = config.features.editPost;
-const href = editPost.enabled ? `${editPost.url}${post.filePath}` : "";
+const isAdminUrl = editPost.enabled && editPost.url.startsWith("/admin/");
+const entryPath = post.filePath
+  ? post.filePath
+      .replace(/^src\/content\/posts\//, "")
+      .replace(/\.(md|mdx)$/i, "")
+  : post.id;
+const encodedEntryPath = entryPath.split("/").map(encodeURIComponent).join("/");
+const href = editPost.enabled
+  ? isAdminUrl
+    ? `${editPost.url}${encodedEntryPath}`
+    : `${editPost.url}${post.filePath}`
+  : "";
 const showEditPost = editPost.enabled && !hideEditPost && href.trim() !== "";
 
 const t = useTranslations(Astro.currentLocale);
@@ -23,8 +34,9 @@ const t = useTranslations(Astro.currentLocale);
   showEditPost && (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={isAdminUrl ? undefined : "_blank"}
+      rel={isAdminUrl ? undefined : "noopener noreferrer"}
+      data-astro-reload={isAdminUrl ? "" : undefined}
       class:list={[
         "hover:text-accent text-muted-foreground flex justify-baseline gap-1.5",
         className,

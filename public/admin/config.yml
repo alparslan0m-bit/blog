@@ -1,0 +1,102 @@
+backend:
+  name: github
+  repo: alparslan0m-bit/blog
+  branch: main
+  # base_url: https://your-worker.workers.dev
+
+output:
+  omit_empty_optional_fields: true
+
+media_folder: "public/images"
+public_folder: "/images"
+
+slug:
+  encoding: unicode
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: posts
+    label: المقالات
+    label_singular: مقال
+    folder: "src/content/posts"
+    create: true
+    delete: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{slug}}"
+    summary: "{{title}}"
+    sortable_fields: ["pubDatetime", "title", "featured", "draft"]
+    fields:
+      - name: title
+        label: العنوان
+        widget: string
+        required: true
+      - name: description
+        label: الوصف
+        widget: text
+        required: true
+        hint: "ملخّص قصير يظهر في البطاقات ونتائج البحث وبطاقة المشاركة."
+      - name: pubDatetime
+        label: تاريخ النشر
+        widget: datetime
+        required: true
+        format: "YYYY-MM-DDTHH:mm:ssZ"
+        picker_utc: false
+        default: "{{now}}"
+      - name: modDatetime
+        label: تاريخ التحديث
+        widget: datetime
+        required: false
+        format: "YYYY-MM-DDTHH:mm:ssZ"
+        picker_utc: false
+        default: ""
+      - name: author
+        label: الكاتب
+        widget: string
+        required: false
+        hint: "يستخدم اسم الكاتب الافتراضي من astro-paper.config.ts عند تركه فارغاً."
+      - name: featured
+        label: مقال مختار
+        widget: boolean
+        required: false
+        default: false
+      - name: draft
+        label: مسودة
+        widget: boolean
+        required: false
+        default: false
+      - name: tags
+        label: الوسوم
+        widget: list
+        required: false
+        default: ["عام"]
+        hint: "يُستبدل بوسم عام تلقائياً عند ترك القائمة فارغة."
+      - name: ogImage
+        label: صورة المشاركة
+        widget: image
+        required: false
+        hint: "اختيارية — تُترك فارغة عند عدم الحاجة لصورة مخصصة."
+      - name: canonicalURL
+        label: الرابط الأساسي (Canonical URL)
+        widget: string
+        required: false
+      - name: hideEditPost
+        label: إخفاء رابط التعديل
+        widget: boolean
+        required: false
+        default: false
+      - name: hideToc
+        label: إخفاء جدول المحتويات
+        widget: boolean
+        required: false
+        default: false
+      - name: timezone
+        label: المنطقة الزمنية
+        widget: string
+        required: false
+        hint: "اختيارية (بتنسيق IANA مثل Africa/Cairo). يُطبّق توقيت الموقع عند تركها فارغة."
+      - name: body
+        label: المحتوى
+        widget: markdown
+        required: false

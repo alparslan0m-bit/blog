@@ -20,7 +20,8 @@ export default defineAstroPaperConfig({
     showArchives: true,
     showBackButton: true,
     editPost: {
-      enabled: false,
+      enabled: true,
+      url: "/admin/#/collections/posts/entries/",
     },
     search: "pagefind",
     toc: true,

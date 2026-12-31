@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import IconEdit from "@/assets/icons/IconEdit.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
@@ -87,6 +88,16 @@ const isActive = (path: string) => {
       <span class="bg-border h-3.5 w-px" aria-hidden="true"></span>
 
       <div class="flex items-center gap-1">
+        <a
+          href="/admin/"
+          data-astro-reload
+          aria-label="إدارة المدونة"
+          title="إدارة المدونة / تدوينة جديدة"
+          class="press-subtle text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors duration-150"
+        >
+          <IconEdit class="size-4" aria-hidden="true" />
+        </a>
+
         <button
           type="button"
           data-open-cmd
@@ -213,6 +224,13 @@ const isActive = (path: string) => {
           </a>
         )
       }
+      <a
+        href="/admin/"
+        data-astro-reload
+        class="text-muted-foreground hover:text-foreground py-2 text-sm transition-colors"
+      >
+        إدارة المدونة
+      </a>
     </nav>
   </div>
 </header>
