@@ -1,0 +1,311 @@
+---
+---
+
+<!-- Standalone Pull-to-Refresh indicator (only triggered in installed PWA mode) -->
+<div id="ptr-indicator" class="ptr-indicator" aria-hidden="true">
+  <span class="ptr-spinner"></span>
+</div>
+
+<!-- Subtle, one-time dismissible Add-to-Home-Screen tip for iPhone Safari only -->
+<aside
+  id="ios-install-tip"
+  hidden
+  aria-label="إضافة التطبيق للشاشة الرئيسية"
+  class="ios-install-tip sm:hidden"
+  data-pagefind-ignore
+>
+  <div class="ios-install-tip-inner">
+    <span class="ios-install-share-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12" />
+        <path d="m8 7 4-4 4 4" />
+        <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+      </svg>
+    </span>
+    <p class="ios-install-text">
+      اضغط على <strong>مشاركة</strong> ثم <strong>إضافة إلى الشاشة الرئيسية</strong>
+    </p>
+    <button
+      id="ios-install-close"
+      type="button"
+      aria-label="إغلاق التلميح"
+      class="ios-install-close"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  </div>
+</aside>
+
+<script>
+  const isStandalone = () =>
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  const isIosSafari = () => {
+    const ua = window.navigator.userAgent;
+    const isIos =
+      /iPad|iPhone|iPod/.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    return isIos && isSafari;
+  };
+
+  function markStandaloneMode() {
+    document.documentElement.classList.toggle("ios-standalone", isStandalone());
+  }
+
+  function registerServiceWorker() {
+    if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+    if ((window as unknown as { __swRegistered?: boolean }).__swRegistered) return;
+    (window as unknown as { __swRegistered?: boolean }).__swRegistered = true;
+
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  function initInstallTip() {
+    const tip = document.getElementById("ios-install-tip");
+    const closeBtn = document.getElementById("ios-install-close");
+    if (!tip || !closeBtn) return;
+
+    const DISMISS_KEY = "sheho27-ios-tip-dismissed";
+    if (isStandalone() || !isIosSafari() || localStorage.getItem(DISMISS_KEY) === "1") {
+      tip.hidden = true;
+      return;
+    }
+
+    tip.hidden = false;
+    requestAnimationFrame(() => tip.classList.add("is-visible"));
+
+    if (!closeBtn.hasAttribute("data-bound")) {
+      closeBtn.setAttribute("data-bound", "true");
+      closeBtn.addEventListener("click", () => {
+        localStorage.setItem(DISMISS_KEY, "1");
+        tip.classList.remove("is-visible");
+        setTimeout(() => {
+          tip.hidden = true;
+        }, 220);
+      });
+    }
+  }
+
+  function initPullToRefresh() {
+    if (!isStandalone()) return;
+    if ((window as unknown as { __ptrBound?: boolean }).__ptrBound) return;
+    (window as unknown as { __ptrBound?: boolean }).__ptrBound = true;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const THRESHOLD = 78;
+    let startY = 0;
+    let pulling = false;
+    let distance = 0;
+
+    const getIndicator = () => document.getElementById("ptr-indicator");
+
+    window.addEventListener(
+      "touchstart",
+      e => {
+        if (window.scrollY > 0 || document.querySelector("dialog[open]")) {
+          pulling = false;
+          return;
+        }
+        startY = e.touches[0].clientY;
+        pulling = true;
+        distance = 0;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      e => {
+        if (!pulling) return;
+        const delta = e.touches[0].clientY - startY;
+        if (delta <= 0 || window.scrollY > 0) {
+          pulling = false;
+          const el = getIndicator();
+          if (el) {
+            el.style.opacity = "0";
+            el.style.transform = "";
+          }
+          return;
+        }
+
+        distance = Math.min(110, delta * 0.55);
+        const el = getIndicator();
+        if (!el) return;
+        const ratio = Math.min(1, distance / THRESHOLD);
+        el.style.opacity = String(ratio);
+        if (!prefersReduced) {
+          el.style.transform = `translate(-50%, ${distance}px) rotate(${ratio * 220}deg) scale(${0.7 + ratio * 0.3})`;
+        } else {
+          el.style.transform = `translate(-50%, ${Math.min(distance, 40)}px)`;
+        }
+        el.classList.toggle("is-ready", distance >= THRESHOLD);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchend",
+      () => {
+        const el = getIndicator();
+        if (pulling && distance >= THRESHOLD) {
+          if (el) {
+            el.classList.add("is-refreshing");
+            el.style.opacity = "1";
+            el.style.transform = "translate(-50%, 54px)";
+          }
+          setTimeout(() => location.reload(), 160);
+        } else if (el) {
+          el.classList.remove("is-ready");
+          el.style.opacity = "0";
+          el.style.transform = "";
+        }
+        pulling = false;
+        distance = 0;
+      },
+      { passive: true }
+    );
+  }
+
+  function boot() {
+    markStandaloneMode();
+    registerServiceWorker();
+    initInstallTip();
+    initPullToRefresh();
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+</script>
+
+<style is:global>
+  .ptr-indicator {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -12px) scale(0.7);
+    transition: opacity 160ms var(--ease-out-strong);
+  }
+
+  .ptr-spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    border: 2px solid color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+    border-top-color: var(--accent);
+  }
+
+  .ptr-indicator.is-ready .ptr-spinner {
+    border-top-color: var(--foreground);
+  }
+
+  .ptr-indicator.is-refreshing .ptr-spinner {
+    animation: ptr-spin 650ms linear infinite;
+  }
+
+  @keyframes ptr-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .ios-install-tip {
+    position: fixed;
+    inset-inline: 1rem;
+    inset-block-end: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+    z-index: 44;
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 220ms var(--ease-out-strong),
+      transform 220ms var(--ease-out-strong);
+  }
+
+  .ios-install-tip.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ios-install-tip-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 24rem;
+    margin-inline: auto;
+    padding: 0.6rem 0.7rem 0.6rem 0.55rem;
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--surface) 92%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.18);
+  }
+
+  .ios-install-share-icon {
+    display: flex;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.6rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .ios-install-share-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ios-install-text {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--foreground);
+  }
+
+  .ios-install-text strong {
+    font-weight: 600;
+  }
+
+  .ios-install-close {
+    display: flex;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+  }
+
+  .ios-install-close svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ptr-indicator.is-refreshing .ptr-spinner {
+      animation: none;
+    }
+  }
+</style>

@@ -15,7 +15,11 @@ const currentYear = new Date().getFullYear();
 ---
 
 <footer
-  class:list={["app-layout pt-14 pb-10", { "mt-auto": !noMarginTop }, className]}
+  class:list={[
+    "app-layout pt-14 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] sm:pb-10",
+    { "mt-auto": !noMarginTop },
+    className,
+  ]}
   {...attrs}
 >
   <div

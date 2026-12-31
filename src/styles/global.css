@@ -16,6 +16,25 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--background);
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  #site-header {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   a,
@@ -36,6 +55,8 @@
 
 @utility app-layout {
   @apply max-w-app mx-auto w-full px-6 sm:px-8;
+  padding-inline-start: max(1.5rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(1.5rem, env(safe-area-inset-right, 0px));
 }
 
 /* Editorial Arabic serif display utility — zero negative tracking for cursive joins */

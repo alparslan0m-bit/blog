@@ -158,7 +158,8 @@ const tocHeadings = config.features.toc && !hideToc ? headings : [];
     document.querySelectorAll(".progress-container").forEach(el => el.remove());
     const progressContainer = document.createElement("div");
     progressContainer.className =
-      "progress-container fixed top-0 right-0 z-50 h-[2px] w-full bg-transparent pointer-events-none";
+      "progress-container fixed right-0 z-50 h-[2px] w-full bg-transparent pointer-events-none";
+    progressContainer.style.top = "calc(env(safe-area-inset-top, 0px) + 4rem)";
 
     const progressBar = document.createElement("div");
     progressBar.className = "progress-bar h-full w-0 bg-accent";

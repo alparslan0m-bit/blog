@@ -89,8 +89,11 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
   id="cmd-palette"
   dir="rtl"
   aria-label="بحث سريع وتنقّل"
-  class="cmd-dialog m-auto w-[min(92vw,38rem)] overflow-hidden rounded-2xl border border-border bg-background/95 p-0 text-foreground shadow-2xl backdrop-blur-xl"
+  class="cmd-dialog border-border bg-background/95 text-foreground overflow-hidden border p-0 shadow-2xl backdrop-blur-xl sm:m-auto sm:w-[min(92vw,38rem)] sm:rounded-2xl"
 >
+  <div class="flex justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
+    <span class="bg-muted-foreground/35 h-1 w-9 rounded-full"></span>
+  </div>
   <div class="flex items-center gap-3 border-b border-border px-4 py-3.5">
     <svg
       class="size-4.5 shrink-0 text-muted-foreground"
@@ -111,7 +114,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
       autocomplete="off"
       spellcheck="false"
       placeholder="ابحث في التدوينات أو الوسوم..."
-      class="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+      class="w-full bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
     />
     <kbd
       dir="ltr"
@@ -119,6 +122,14 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
     >
       ESC
     </kbd>
+    <button
+      type="button"
+      data-close-cmd
+      aria-label="إغلاق البحث"
+      class="text-muted-foreground hover:text-foreground shrink-0 rounded-full px-2 py-1 text-xs font-medium sm:hidden"
+    >
+      إغلاق
+    </button>
   </div>
 
   <div
@@ -335,6 +346,34 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
       if (e.target === dialog) closePalette();
     });
 
+    dialog.querySelector("[data-close-cmd]")?.addEventListener("click", closePalette);
+
+    // Native iOS sheet swipe-down to dismiss on mobile
+    let sheetStartY = 0;
+    dialog.addEventListener(
+      "touchstart",
+      e => {
+        if (window.innerWidth >= 640) return;
+        const resultsTop = resultsEl.scrollTop;
+        if (resultsTop > 0 && (e.target as HTMLElement).closest("#cmd-results")) {
+          sheetStartY = 0;
+          return;
+        }
+        sheetStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    dialog.addEventListener(
+      "touchend",
+      e => {
+        if (!sheetStartY || window.innerWidth >= 640) return;
+        const dy = e.changedTouches[0].clientY - sheetStartY;
+        sheetStartY = 0;
+        if (dy > 80) closePalette();
+      },
+      { passive: true }
+    );
+
     if (!(window as unknown as { __cmdKeyBound?: boolean }).__cmdKeyBound) {
       (window as unknown as { __cmdKeyBound?: boolean }).__cmdKeyBound = true;
       document.addEventListener("keydown", e => {
@@ -385,8 +424,39 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
   .cmd-dialog::backdrop {
     background: rgb(13 16 23 / 0.48);
     backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
   .cmd-dialog[open] {
     display: block;
+  }
+  @media (max-width: 639px) {
+    .cmd-dialog {
+      inset: auto 0 0 0;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 82dvh;
+      border-radius: 1.5rem 1.5rem 0 0;
+      border-bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .cmd-dialog[open] {
+      animation: ios-sheet-up 260ms var(--ease-out-strong) both;
+    }
+  }
+  @keyframes ios-sheet-up {
+    from {
+      transform: translateY(100%);
+      opacity: 0.7;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cmd-dialog[open] {
+      animation: none;
+    }
   }
 </style>

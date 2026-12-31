@@ -1,11 +1,9 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconEdit from "@/assets/icons/IconEdit.svg";
-import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
 import IconSearch from "@/assets/icons/IconSearch.svg";
 import IconMoon from "@/assets/icons/IconMoon.svg";
-import IconX from "@/assets/icons/IconX.svg";
 import { stripBase, stripLocale } from "@/utils/withBase";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -40,8 +38,8 @@ const isActive = (path: string) => {
 
 <header
   id="site-header"
-  class="sticky top-0 z-40 w-full border-b border-transparent backdrop-blur-sm transition-[border-color] duration-200"
-  style="background-color: var(--header-bg);"
+  class="sticky top-0 z-40 w-full border-b border-transparent pt-[env(safe-area-inset-top,0px)] transition-[border-color] duration-200"
+  style="background-color: var(--header-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);"
 >
   <div class="app-layout flex h-16 items-center justify-between gap-4">
     <a
@@ -126,122 +124,37 @@ const isActive = (path: string) => {
       </div>
     </nav>
 
-    <!-- Mobile Controls -->
-    <div class="flex items-center gap-1 sm:hidden">
+    <!-- Mobile Controls (navigation lives in the native bottom tab bar) -->
+    <div class="flex items-center gap-0.5 sm:hidden">
       <button
         type="button"
         data-open-cmd
         aria-label={t.nav.search}
-        class="press-subtle text-muted-foreground hover:text-foreground flex size-9 items-center justify-center rounded-md"
+        class="press-subtle text-muted-foreground hover:text-foreground flex size-11 items-center justify-center rounded-full"
       >
-        <IconSearch class="size-4.5" aria-hidden="true" />
+        <IconSearch class="size-5" aria-hidden="true" />
       </button>
       {
         features.lightAndDarkMode && (
           <button
             id="theme-btn-mobile"
             type="button"
-            class="press-subtle text-muted-foreground hover:text-foreground relative flex size-9 items-center justify-center rounded-md"
+            class="press-subtle text-muted-foreground hover:text-foreground relative flex size-11 items-center justify-center rounded-full"
             title={t.a11y.toggleTheme}
             aria-label={t.a11y.toggleTheme}
           >
-            <IconMoon class="size-4.5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
-            <IconSunHigh class="absolute size-4.5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
+            <IconMoon class="size-5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
+            <IconSunHigh class="absolute size-5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
           </button>
         )
       }
-      <button
-        id="menu-btn"
-        type="button"
-        class="press-subtle text-foreground flex size-9 items-center justify-center rounded-md"
-        aria-label={t.a11y.openMenu}
-        aria-expanded="false"
-        aria-controls="menu-items"
-        data-label-open={t.a11y.openMenu}
-        data-label-close={t.a11y.closeMenu}
-      >
-        <IconX id="close-icon" class="hidden size-5" />
-        <IconMenuDeep id="menu-icon" class="size-5" />
-      </button>
     </div>
-  </div>
-
-  <!-- Mobile Dropdown Menu -->
-  <div
-    id="menu-items"
-    class="border-border bg-background/98 hidden border-t px-6 pt-2 pb-5 sm:hidden"
-  >
-    <nav aria-label="قائمة الجوال" class="flex flex-col gap-1">
-      <a
-        href={getRelativeLocaleUrl(locale, "posts")}
-        class:list={[
-          "py-2 text-sm transition-colors",
-          isActive("/posts")
-            ? "text-foreground font-semibold"
-            : "text-muted-foreground hover:text-foreground",
-        ]}
-      >
-        {t.nav.posts}
-      </a>
-      {
-        features.showArchives && (
-          <a
-            href={getRelativeLocaleUrl(locale, "archives")}
-            class:list={[
-              "py-2 text-sm transition-colors",
-              isActive("/archives")
-                ? "text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground",
-            ]}
-          >
-            {t.nav.archives}
-          </a>
-        )
-      }
-      <a
-        href={getRelativeLocaleUrl(locale, "tags")}
-        class:list={[
-          "py-2 text-sm transition-colors",
-          isActive("/tags")
-            ? "text-foreground font-semibold"
-            : "text-muted-foreground hover:text-foreground",
-        ]}
-      >
-        {t.nav.tags}
-      </a>
-      {
-        features.search !== false && (
-          <a
-            href={getRelativeLocaleUrl(locale, "search")}
-            class:list={[
-              "py-2 text-sm transition-colors",
-              isActive("/search")
-                ? "text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground",
-            ]}
-          >
-            {t.nav.search}
-          </a>
-        )
-      }
-      <a
-        href="/admin/"
-        data-astro-reload
-        class="text-muted-foreground hover:text-foreground py-2 text-sm transition-colors"
-      >
-        إدارة المدونة
-      </a>
-    </nav>
   </div>
 </header>
 
 <script>
   function initHeader() {
     const header = document.getElementById("site-header");
-    const menuBtn = document.querySelector<HTMLButtonElement>("#menu-btn");
-    const menuItems = document.querySelector("#menu-items");
-    const menuIcon = document.querySelector("#menu-icon");
-    const closeIcon = document.querySelector("#close-icon");
     const mobileThemeBtn = document.querySelector("#theme-btn-mobile");
     const desktopThemeBtn = document.querySelector<HTMLButtonElement>("#theme-btn");
 
@@ -251,27 +164,20 @@ const isActive = (path: string) => {
       header.classList.toggle("border-transparent", window.scrollY <= 12);
     };
     updateScrollBorder();
-    window.addEventListener("scroll", updateScrollBorder, { passive: true });
+    if (!(window as unknown as { __headerScrollBound?: boolean }).__headerScrollBound) {
+      (window as unknown as { __headerScrollBound?: boolean }).__headerScrollBound = true;
+      window.addEventListener("scroll", () => {
+        const h = document.getElementById("site-header");
+        if (!h) return;
+        h.classList.toggle("border-border", window.scrollY > 12);
+        h.classList.toggle("border-transparent", window.scrollY <= 12);
+      }, { passive: true });
+    }
 
     if (mobileThemeBtn && !mobileThemeBtn.hasAttribute("data-bound")) {
       mobileThemeBtn.setAttribute("data-bound", "true");
       mobileThemeBtn.addEventListener("click", () => {
         desktopThemeBtn?.click();
-      });
-    }
-
-    if (menuBtn && menuItems && menuIcon && closeIcon && !menuBtn.hasAttribute("data-bound")) {
-      menuBtn.setAttribute("data-bound", "true");
-      const openLabel = menuBtn.dataset.labelOpen ?? "فتح القائمة";
-      const closeLabel = menuBtn.dataset.labelClose ?? "إغلاق القائمة";
-
-      menuBtn.addEventListener("click", () => {
-        const openMenu = menuBtn.getAttribute("aria-expanded") === "true";
-        menuBtn.setAttribute("aria-expanded", openMenu ? "false" : "true");
-        menuBtn.setAttribute("aria-label", openMenu ? openLabel : closeLabel);
-        menuItems.classList.toggle("hidden");
-        menuIcon.classList.toggle("hidden");
-        closeIcon.classList.toggle("hidden");
       });
     }
 

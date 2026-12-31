@@ -1,0 +1,75 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+const locale = Astro.currentLocale ?? config.site.lang;
+---
+
+<Layout title={`دون اتصال | ${config.site.title}`}>
+  <Header />
+
+  <main
+    id="main-content"
+    class="app-layout flex flex-1 items-center justify-center py-20"
+  >
+    <div class="max-w-sm space-y-5 text-center">
+      <div
+        class="border-border bg-surface mx-auto flex size-14 items-center justify-center rounded-2xl border"
+        aria-hidden="true"
+      >
+        <svg
+          class="text-accent size-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 20h.01"></path>
+          <path d="M8.5 16.429a5 5 0 0 1 7 0"></path>
+          <path d="M5 12.859a10 10 0 0 1 5.17-2.69"></path>
+          <path d="M19 12.859a10 10 0 0 0-2.007-1.523"></path>
+          <path d="M2 8.82a15 15 0 0 1 4.177-2.643"></path>
+          <path d="M22 8.82a15 15 0 0 0-11.288-3.764"></path>
+          <path d="m2 2 20 20"></path>
+        </svg>
+      </div>
+
+      <h1 class="font-editorial text-foreground text-3xl leading-[1.35] font-bold">
+        لا يوجد اتصال بالإنترنت
+      </h1>
+      <p class="text-muted-foreground text-sm leading-[1.85]">
+        يمكنك متابعة قراءة التدوينات التي فتحتها من قبل، أو إعادة المحاولة عند
+        عودة الاتصال.
+      </p>
+
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button
+          type="button"
+          id="offline-retry-btn"
+          class="press-subtle bg-foreground text-background inline-flex h-11 items-center justify-center rounded-full px-5 text-sm font-medium transition-opacity hover:opacity-90"
+        >
+          إعادة المحاولة
+        </button>
+        <a
+          href={getRelativeLocaleUrl(locale, "")}
+          class="press-subtle border-border text-foreground hover:bg-surface inline-flex h-11 items-center justify-center rounded-full border px-5 text-sm transition-colors"
+        >
+          الرئيسية
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  document
+    .getElementById("offline-retry-btn")
+    ?.addEventListener("click", () => location.reload());
+</script>

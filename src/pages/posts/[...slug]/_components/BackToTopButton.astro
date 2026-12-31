@@ -151,9 +151,9 @@ const items = withToc ? buildTocTree(headings) : [];
 <style is:global>
   .post-fab {
     position: fixed;
-    inset-block-end: 2rem;
+    inset-block-end: calc(5.25rem + env(safe-area-inset-bottom, 0px));
     inset-inline-end: 1rem;
-    z-index: 50;
+    z-index: 44;
     opacity: 0;
     translate: 0 3.5rem;
     visibility: hidden;
@@ -161,6 +161,12 @@ const items = withToc ? buildTocTree(headings) : [];
       opacity 0.5s,
       translate 0.5s,
       visibility 0.5s;
+  }
+  @media (min-width: 640px) {
+    .post-fab {
+      inset-block-end: 2rem;
+      z-index: 50;
+    }
   }
   .post-fab[data-visible] {
     opacity: 1;
@@ -232,7 +238,7 @@ const items = withToc ? buildTocTree(headings) : [];
   .toc-popover {
     position: fixed;
     inset: auto;
-    inset-block-end: 6.25rem;
+    inset-block-end: calc(9.5rem + env(safe-area-inset-bottom, 0px));
     inset-inline-end: 1rem;
     margin: 0;
     width: min(20rem, calc(100vw - 2rem));
@@ -240,11 +246,16 @@ const items = withToc ? buildTocTree(headings) : [];
     flex-direction: column;
     padding: 0;
     border: 1px solid var(--color-border);
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     background: var(--color-background);
     color: var(--color-foreground);
     font-size: 0.9rem;
     box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2);
+  }
+  @media (min-width: 640px) {
+    .toc-popover {
+      inset-block-end: 6.25rem;
+    }
   }
   .toc-popover:popover-open {
     display: flex;
