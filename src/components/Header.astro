@@ -32,55 +32,41 @@ const isActive = (path: string) => {
 <a
   id="skip-to-content"
   href="#main-content"
-  class="bg-background text-accent border-border absolute inset-s-6 -top-full z-50 rounded-lg border px-3 py-2 text-sm font-medium shadow-md focus:top-3"
+  class="bg-background text-foreground border-border absolute inset-s-6 -top-full z-50 rounded border px-3 py-2 text-sm focus:top-3"
 >
   {t.a11y.skipToContent}
 </a>
 
 <header
   id="site-header"
-  class="sticky top-0 z-40 w-full border-b border-transparent backdrop-blur-md transition-[border-color,background-color] duration-200"
+  class="sticky top-0 z-40 w-full border-b border-transparent backdrop-blur-sm transition-[border-color] duration-200"
   style="background-color: var(--header-bg);"
 >
   <div class="app-layout flex h-16 items-center justify-between gap-4">
-    <!-- Wordmark -->
     <a
       href={getRelativeLocaleUrl(locale, "")}
-      class="font-editorial group flex items-center gap-2.5 text-[1.6rem] font-bold whitespace-nowrap text-foreground"
+      class="font-editorial text-foreground hover:text-accent text-[1.5rem] font-bold whitespace-nowrap transition-colors duration-150"
     >
-      <span
-        aria-hidden="true"
-        class="bg-accent inline-block size-2 rounded-full transition-transform duration-200 group-hover:scale-125"
-      ></span>
-      <span>{site.title}</span>
+      {site.title}
     </a>
 
     <!-- Desktop Nav -->
-    <nav aria-label="التنقل الرئيسي" class="hidden items-center gap-1 sm:flex">
+    <nav aria-label="التنقل الرئيسي" class="hidden items-center gap-5 sm:flex">
       <a
         href={getRelativeLocaleUrl(locale, "posts")}
         class:list={[
-          "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+          "nav-link text-muted-foreground hover:text-foreground py-1 text-sm transition-colors duration-150",
           { "active-nav text-foreground": isActive("/posts") },
         ]}
       >
         {t.nav.posts}
-      </a>
-      <a
-        href={getRelativeLocaleUrl(locale, "tags")}
-        class:list={[
-          "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
-          { "active-nav text-foreground": isActive("/tags") },
-        ]}
-      >
-        {t.nav.tags}
       </a>
       {
         features.showArchives && (
           <a
             href={getRelativeLocaleUrl(locale, "archives")}
             class:list={[
-              "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
+              "nav-link text-muted-foreground hover:text-foreground py-1 text-sm transition-colors duration-150",
               { "active-nav text-foreground": isActive("/archives") },
             ]}
           >
@@ -89,50 +75,44 @@ const isActive = (path: string) => {
         )
       }
       <a
-        href={getRelativeLocaleUrl(locale, "about")}
+        href={getRelativeLocaleUrl(locale, "tags")}
         class:list={[
-          "nav-link rounded-md px-2.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground",
-          { "active-nav text-foreground": isActive("/about") },
+          "nav-link text-muted-foreground hover:text-foreground py-1 text-sm transition-colors duration-150",
+          { "active-nav text-foreground": isActive("/tags") },
         ]}
       >
-        {t.nav.about}
+        {t.nav.tags}
       </a>
 
-      <div class="bg-border mx-2 h-4 w-px" aria-hidden="true"></div>
+      <span class="bg-border h-3.5 w-px" aria-hidden="true"></span>
 
-      <!-- Command Palette Search Trigger -->
-      <button
-        type="button"
-        data-open-cmd
-        aria-label="بحث سريع (Ctrl+K)"
-        title="بحث سريع (Ctrl+K أو /)"
-        class="press-subtle border-border bg-surface/80 text-muted-foreground hover:border-foreground/25 hover:text-foreground flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors duration-150"
-      >
-        <IconSearch class="size-3.5" aria-hidden="true" />
-        <span class="hidden md:inline">{t.nav.search}</span>
-        <kbd
-          dir="ltr"
-          class="border-border bg-background text-muted-foreground rounded border px-1 py-px font-mono text-[10px] leading-tight"
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          data-open-cmd
+          aria-label="بحث (Ctrl+K)"
+          title="بحث (Ctrl+K أو /)"
+          class="press-subtle text-muted-foreground hover:text-foreground flex size-8 items-center justify-center rounded-md transition-colors duration-150"
         >
-          ⌘K
-        </kbd>
-      </button>
+          <IconSearch class="size-4" aria-hidden="true" />
+        </button>
 
-      {
-        features.lightAndDarkMode && (
-          <button
-            id="theme-btn"
-            type="button"
-            class="press-subtle text-muted-foreground hover:bg-surface hover:text-foreground relative ms-1 flex size-8 items-center justify-center rounded-lg transition-colors duration-150"
-            title={t.a11y.toggleTheme}
-            aria-label="تبديل المظهر"
-            aria-live="polite"
-          >
-            <IconMoon class="size-4.5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
-            <IconSunHigh class="absolute size-4.5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
-          </button>
-        )
-      }
+        {
+          features.lightAndDarkMode && (
+            <button
+              id="theme-btn"
+              type="button"
+              class="press-subtle text-muted-foreground hover:text-foreground relative flex size-8 items-center justify-center rounded-md transition-colors duration-150"
+              title={t.a11y.toggleTheme}
+              aria-label={t.a11y.toggleTheme}
+              aria-live="polite"
+            >
+              <IconMoon class="size-4 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
+              <IconSunHigh class="absolute size-4 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
+            </button>
+          )
+        }
+      </div>
     </nav>
 
     <!-- Mobile Controls -->
@@ -141,28 +121,28 @@ const isActive = (path: string) => {
         type="button"
         data-open-cmd
         aria-label={t.nav.search}
-        class="press-subtle text-muted-foreground hover:bg-surface hover:text-foreground flex size-9 items-center justify-center rounded-lg"
+        class="press-subtle text-muted-foreground hover:text-foreground flex size-9 items-center justify-center rounded-md"
       >
-        <IconSearch class="size-5" aria-hidden="true" />
+        <IconSearch class="size-4.5" aria-hidden="true" />
       </button>
       {
         features.lightAndDarkMode && (
           <button
             id="theme-btn-mobile"
             type="button"
-            class="press-subtle text-muted-foreground hover:bg-surface hover:text-foreground relative flex size-9 items-center justify-center rounded-lg"
+            class="press-subtle text-muted-foreground hover:text-foreground relative flex size-9 items-center justify-center rounded-md"
             title={t.a11y.toggleTheme}
             aria-label={t.a11y.toggleTheme}
           >
-            <IconMoon class="size-5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
-            <IconSunHigh class="absolute size-5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
+            <IconMoon class="size-4.5 scale-100 rotate-0 transition-transform duration-200 dark:absolute dark:scale-0 dark:-rotate-90" />
+            <IconSunHigh class="absolute size-4.5 scale-0 rotate-90 transition-transform duration-200 dark:static dark:scale-100 dark:rotate-0" />
           </button>
         )
       }
       <button
         id="menu-btn"
         type="button"
-        class="press-subtle text-foreground hover:bg-surface flex size-9 items-center justify-center rounded-lg"
+        class="press-subtle text-foreground flex size-9 items-center justify-center rounded-md"
         aria-label={t.a11y.openMenu}
         aria-expanded="false"
         aria-controls="menu-items"
@@ -178,40 +158,29 @@ const isActive = (path: string) => {
   <!-- Mobile Dropdown Menu -->
   <div
     id="menu-items"
-    class="border-border bg-background/98 hidden border-t px-5 pt-2 pb-5 sm:hidden"
+    class="border-border bg-background/98 hidden border-t px-6 pt-2 pb-5 sm:hidden"
   >
     <nav aria-label="قائمة الجوال" class="flex flex-col gap-1">
       <a
         href={getRelativeLocaleUrl(locale, "posts")}
         class:list={[
-          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+          "py-2 text-sm transition-colors",
           isActive("/posts")
-            ? "bg-accent-soft text-accent"
-            : "text-foreground hover:bg-surface",
+            ? "text-foreground font-semibold"
+            : "text-muted-foreground hover:text-foreground",
         ]}
       >
         {t.nav.posts}
-      </a>
-      <a
-        href={getRelativeLocaleUrl(locale, "tags")}
-        class:list={[
-          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-          isActive("/tags")
-            ? "bg-accent-soft text-accent"
-            : "text-foreground hover:bg-surface",
-        ]}
-      >
-        {t.nav.tags}
       </a>
       {
         features.showArchives && (
           <a
             href={getRelativeLocaleUrl(locale, "archives")}
             class:list={[
-              "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              "py-2 text-sm transition-colors",
               isActive("/archives")
-                ? "bg-accent-soft text-accent"
-                : "text-foreground hover:bg-surface",
+                ? "text-foreground font-semibold"
+                : "text-muted-foreground hover:text-foreground",
             ]}
           >
             {t.nav.archives}
@@ -219,25 +188,25 @@ const isActive = (path: string) => {
         )
       }
       <a
-        href={getRelativeLocaleUrl(locale, "about")}
+        href={getRelativeLocaleUrl(locale, "tags")}
         class:list={[
-          "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-          isActive("/about")
-            ? "bg-accent-soft text-accent"
-            : "text-foreground hover:bg-surface",
+          "py-2 text-sm transition-colors",
+          isActive("/tags")
+            ? "text-foreground font-semibold"
+            : "text-muted-foreground hover:text-foreground",
         ]}
       >
-        {t.nav.about}
+        {t.nav.tags}
       </a>
       {
         features.search !== false && (
           <a
             href={getRelativeLocaleUrl(locale, "search")}
             class:list={[
-              "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              "py-2 text-sm transition-colors",
               isActive("/search")
-                ? "bg-accent-soft text-accent"
-                : "text-foreground hover:bg-surface",
+                ? "text-foreground font-semibold"
+                : "text-muted-foreground hover:text-foreground",
             ]}
           >
             {t.nav.search}

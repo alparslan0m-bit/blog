@@ -4,7 +4,6 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getUniqueTags } from "@/utils/getUniqueTags";
-import { formatMinutesArabic, getReadingTimeMinutes } from "@/utils/getReadingTime";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
@@ -24,21 +23,21 @@ const pageItems: PaletteItem[] = [
   {
     type: "page",
     title: "الرئيسية",
-    subtitle: "أحدث المقالات والمختارات",
+    subtitle: "أحدث التدوينات",
     href: getRelativeLocaleUrl(locale, ""),
     keywords: "الرئيسية home main landing",
   },
   {
     type: "page",
-    title: "جميع المقالات",
-    subtitle: `تصفّح جميع المقالات المنشورة (${allPosts.length})`,
+    title: "جميع التدوينات",
+    subtitle: `تصفّح جميع التدوينات (${allPosts.length})`,
     href: getRelativeLocaleUrl(locale, "posts"),
-    keywords: "المقالات posts articles blog",
+    keywords: "التدوينات اليوميات المقالات posts journal",
   },
   {
     type: "page",
     title: "الوسوم",
-    subtitle: `استكشف ${allTags.length} موضوعاً`,
+    subtitle: `${allTags.length} موضوعاً`,
     href: getRelativeLocaleUrl(locale, "tags"),
     keywords: "الوسوم tags topics",
   },
@@ -47,25 +46,18 @@ const pageItems: PaletteItem[] = [
         {
           type: "page" as const,
           title: "الأرشيف",
-          subtitle: "الفهرس الزمني للمقالات",
+          subtitle: "الفهرس الزمني للتدوينات",
           href: getRelativeLocaleUrl(locale, "archives"),
           keywords: "الأرشيف archives history",
         },
       ]
     : []),
-  {
-    type: "page",
-    title: "عن المدونة",
-    subtitle: "نبذة عن الكاتب وهذه المساحة",
-    href: getRelativeLocaleUrl(locale, "about"),
-    keywords: "عن المدونة الكاتب about",
-  },
   ...(config.features.search !== false
     ? [
         {
           type: "page" as const,
           title: "البحث النصي الكامل",
-          subtitle: "ابحث داخل فقرات جميع المقالات عبر Pagefind",
+          subtitle: "ابحث داخل نصوص جميع التدوينات",
           href: getRelativeLocaleUrl(locale, "search"),
           keywords: "بحث search pagefind",
         },
@@ -78,14 +70,13 @@ const postItems: PaletteItem[] = allPosts.map(post => ({
   title: post.data.title,
   subtitle: post.data.description,
   href: getPostUrl(post.id, post.filePath, locale),
-  meta: formatMinutesArabic(getReadingTimeMinutes(post.body), true),
   keywords: `${post.data.title} ${post.data.description} ${post.data.tags.join(" ")}`,
 }));
 
 const tagItems: PaletteItem[] = allTags.map(({ tag, tagName }) => ({
   type: "tag",
   title: `#${tagName}`,
-  subtitle: "عرض جميع المقالات تحت هذا الوسم",
+  subtitle: "عرض التدوينات تحت هذا الوسم",
   href: getRelativeLocaleUrl(locale, `tags/${tag}/`),
   keywords: `وسم موضوع ${tagName} ${tag}`,
 }));
@@ -119,7 +110,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
       type="text"
       autocomplete="off"
       spellcheck="false"
-      placeholder="ابحث في المقالات أو الوسوم أو انتقل لصفحة..."
+      placeholder="ابحث في التدوينات أو الوسوم..."
       class="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
     />
     <kbd
@@ -151,7 +142,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
         فتح
       </span>
     </div>
-    <span>{allPosts.length} مقالات مفهرسة</span>
+    <span>{allPosts.length} تدوينات</span>
   </div>
 </dialog>
 
@@ -186,7 +177,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
     let activeIndex = 0;
 
     const groupLabel: Record<PaletteItem["type"], string> = {
-      post: "المقالات",
+      post: "التدوينات",
       page: "الصفحات",
       tag: "الوسوم",
     };

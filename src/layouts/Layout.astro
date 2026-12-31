@@ -1,7 +1,6 @@
 ---
 import { Font } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
-import { resolveDefaultOgImagePath } from "@/utils/resolveDefaultOgImagePath";
 import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
 import "@/styles/global.css";
@@ -12,21 +11,11 @@ import CommandPalette from "@/components/CommandPalette.astro";
 type Props = {
   title?: string;
   description?: string;
-  ogImage?: string;
-  canonicalURL?: string;
 };
 
 const { site } = config;
 
-const {
-  title = site.title,
-  description = site.description,
-  ogImage = resolveDefaultOgImagePath(config),
-  canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
-} = Astro.props;
-
-const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
-const rssHref = getAssetPath("rss.xml");
+const { title = site.title, description = site.description } = Astro.props;
 ---
 
 <!doctype html>
@@ -38,8 +27,8 @@ const rssHref = getAssetPath("rss.xml");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
-    <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Fonts: Amiri (Display Serif) + IBM Plex Sans Arabic (Body/UI) + Google Sans Code (Code LTR) -->
@@ -63,50 +52,11 @@ const rssHref = getAssetPath("rss.xml");
       preload={[{ subset: "latin", weight: 400, style: "normal" }]}
     />
 
-    <!-- Primary meta -->
     <title>{title}</title>
-    <meta name="title" content={title} />
     <meta name="description" content={description} />
-    <meta name="author" content={site.author} />
-    <link rel="sitemap" href={getAssetPath("sitemap-index.xml")} />
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.title} />
-    <meta property="og:locale" content="ar_AR" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={socialImageURL} />
-
-    <!-- Twitter / X -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={socialImageURL} />
-
-    <!-- RSS autodiscovery -->
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={site.title}
-      href={new URL(rssHref, Astro.site)}
-    />
-
-    <!-- Filled at runtime by theme.ts to match the current background colour -->
     <meta name="theme-color" content="" />
 
     <slot name="head" />
-
-    {
-      site.googleVerification && (
-        <meta
-          name="google-site-verification"
-          content={site.googleVerification}
-        />
-      )
-    }
 
     <script is:inline>
       (function () {

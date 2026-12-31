@@ -41,7 +41,7 @@ const publishDate = (post: CollectionEntry<"posts">) =>
   );
 
 const countLabel = (n: number) =>
-  n === 1 ? "مقال واحد" : n === 2 ? "مقالان" : n <= 10 ? `${n} مقالات` : `${n} مقالاً`;
+  n === 1 ? "تدوينة واحدة" : n === 2 ? "تدوينتان" : n <= 10 ? `${n} تدوينات` : `${n} تدوينة`;
 ---
 
 <Layout title={`${t.pages.archivesTitle} | ${config.site.title}`}>
@@ -59,10 +59,10 @@ const countLabel = (n: number) =>
           .map(([year, yearGroup]) => (
             <section>
               <div class="border-border mb-4 flex items-baseline gap-3 border-b pb-2">
-                <h2 class="font-editorial text-foreground text-3xl font-bold font-meta">
+                <h2 class="font-editorial text-foreground font-meta text-2xl font-bold">
                   {year}
                 </h2>
-                <span class="bg-surface text-muted-foreground font-meta rounded-full px-3 py-0.5 text-xs">
+                <span class="text-muted-foreground font-meta text-xs">
                   {countLabel(yearGroup.length)}
                 </span>
               </div>

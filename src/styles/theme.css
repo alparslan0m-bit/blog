@@ -17,39 +17,35 @@
   --font-app: var(--font-ibm-plex-sans-arabic);
 }
 
-/* Light theme — Crisp Archival Paper + International Cobalt */
+/* Light theme — Warm Archival Paper & Ink */
 :root,
 [data-theme="light"] {
-  --background: #fbfbfd;
-  --surface: #f2f4f9;
-  --surface-hover: #eaedf5;
-  --foreground: #14171f;
-  --accent: #0b5fff;
-  --accent-soft: color-mix(in oklab, #0b5fff 9%, transparent);
-  --accent-foreground: #ffffff;
-  --muted: #e5e8f0;
-  --muted-foreground: #555e72;
-  --border: #dfe4ee;
-  --header-bg: color-mix(in oklab, #fbfbfd 84%, transparent);
-  --shadow-card: 0 1px 2px rgb(20 23 31 / 0.04), 0 8px 24px -16px rgb(20 23 31 / 0.12);
-  --shadow-card-hover: 0 4px 12px -4px rgb(11 95 255 / 0.12), 0 16px 32px -18px rgb(20 23 31 / 0.16);
+  --background: #faf9f6;
+  --surface: #f2efe9;
+  --surface-hover: #eae6de;
+  --foreground: #1f1e1c;
+  --accent: #7c5838;
+  --accent-soft: color-mix(in oklab, #7c5838 9%, transparent);
+  --accent-foreground: #faf9f6;
+  --muted: #e6e1d7;
+  --muted-foreground: #6e6961;
+  --border: #e5e0d6;
+  --header-bg: color-mix(in oklab, #faf9f6 88%, transparent);
 }
 
-/* Dark theme — Midnight Blueprint + Warm Signal Amber */
+/* Dark theme — Warm Charcoal & Parchment */
 [data-theme="dark"] {
-  --background: #0d1017;
-  --surface: #141923;
-  --surface-hover: #1a2130;
-  --foreground: #e9edf5;
-  --accent: #ff7e33;
-  --accent-soft: color-mix(in oklab, #ff7e33 12%, transparent);
-  --accent-foreground: #0d1017;
-  --muted: #1f2636;
-  --muted-foreground: #8f9ab2;
-  --border: #232b3d;
-  --header-bg: color-mix(in oklab, #0d1017 82%, transparent);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 28px -18px rgb(0 0 0 / 0.55);
-  --shadow-card-hover: 0 4px 16px -6px rgb(255 126 51 / 0.18), 0 18px 36px -18px rgb(0 0 0 / 0.65);
+  --background: #141311;
+  --surface: #1c1a17;
+  --surface-hover: #24211d;
+  --foreground: #eae6de;
+  --accent: #c9a47e;
+  --accent-soft: color-mix(in oklab, #c9a47e 12%, transparent);
+  --accent-foreground: #141311;
+  --muted: #2a2722;
+  --muted-foreground: #969086;
+  --border: #2a2722;
+  --header-bg: color-mix(in oklab, #141311 88%, transparent);
 }
 
 /* Motion & easing tokens */

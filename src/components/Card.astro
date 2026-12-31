@@ -5,29 +5,19 @@ import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { toTransitionName } from "@/utils/toTransitionName";
-import { formatReadingTime } from "@/utils/getReadingTime";
 import { resolveTimezone } from "@/utils/resolveTimezone";
 import config from "@/config";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
 type Props = {
   variant?: "h2" | "h3";
-  layout?: "list" | "spotlight" | "tile";
 } & CollectionEntry<"posts">;
 
-const {
-  variant: Heading = "h2",
-  layout = "list",
-  id,
-  data,
-  filePath,
-  body,
-} = Astro.props;
+const { variant: Heading = "h2", id, data, filePath } = Astro.props;
 
-const { title, description, pubDatetime, modDatetime, tags, timezone: postTimezone } = data;
+const { title, description, pubDatetime, modDatetime, timezone: postTimezone } = data;
 const href = getPostUrl(id, filePath, Astro.currentLocale);
 const isModified = modDatetime && modDatetime > pubDatetime;
 const displayDate = dayjs(isModified ? modDatetime : pubDatetime).tz(
@@ -36,139 +26,39 @@ const displayDate = dayjs(isModified ? modDatetime : pubDatetime).tz(
 
 const formatter = new Intl.DateTimeFormat("ar", {
   day: "numeric",
-  month: "long",
+  month: "short",
   year: "numeric",
   numberingSystem: "latn",
 });
 const formattedDate = formatter.format(displayDate.toDate());
-const readingTime = formatReadingTime({ body });
 ---
 
-{
-  layout === "spotlight" ? (
-    <article class="group relative overflow-hidden rounded-2xl border border-border bg-surface/65 p-6 transition-[border-color,box-shadow,background-color] duration-200 sm:p-8 hover:border-accent/40 hover:bg-surface">
-      <div
-        aria-hidden="true"
-        class="dot-grid pointer-events-none absolute inset-0 opacity-35 mask-[radial-gradient(ellipse_at_top_left,black,transparent_72%)]"
-      />
-      <div class="relative flex flex-col gap-4">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-meta text-xs text-muted-foreground">
-          <span class="bg-accent-soft text-accent rounded-full px-3 py-0.5 font-semibold">
-            مقال مختار
-          </span>
-          <time datetime={displayDate.toISOString()}>{formattedDate}</time>
-          <span aria-hidden="true">·</span>
-          <span>{readingTime}</span>
-        </div>
+<li class="border-border/80 border-b last:border-b-0">
+  <article class="group relative grid grid-cols-1 gap-1 py-5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline sm:gap-6">
+    <time
+      datetime={displayDate.toISOString()}
+      class="font-meta text-muted-foreground text-xs whitespace-nowrap"
+    >
+      {formattedDate}
+    </time>
 
-        <a href={href} class="focus-visible:outline-none">
-          <Heading
-            transition:name={toTransitionName(id)}
-            class="font-editorial text-foreground group-hover:text-accent text-3xl leading-[1.35] font-bold transition-colors duration-200 sm:text-[2.3rem]"
-          >
-            {title}
-          </Heading>
-          <span class="absolute inset-0" aria-hidden="true" />
-        </a>
-
-        <p class="text-muted-foreground max-w-2xl text-[1.02rem] leading-[1.85]">
-          {description}
-        </p>
-
-        <div class="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-4">
-          <div class="flex flex-wrap gap-1.5">
-            {tags.slice(0, 3).map(tag => (
-              <span class="border-border bg-background/80 text-muted-foreground rounded-md border px-2.5 py-0.5 text-xs">
-                #{tag}
-              </span>
-            ))}
-          </div>
-          <span class="text-accent inline-flex items-center gap-1.5 text-sm font-semibold">
-            اقرأ المقال
-            <IconArrowRight
-              class="size-4 transition-transform duration-200 group-hover:-translate-x-1 rtl:rotate-180"
-              aria-hidden="true"
-            />
-          </span>
-        </div>
-      </div>
-    </article>
-  ) : layout === "tile" ? (
-    <article class="group press-subtle relative flex h-full flex-col justify-between rounded-2xl border border-border bg-surface/40 p-5 transition-[border-color,background-color,box-shadow] duration-200 hover:border-accent/40 hover:bg-surface/80">
-      <div class="space-y-3">
-        <div class="flex items-center gap-2 font-meta text-xs text-muted-foreground">
-          <time datetime={displayDate.toISOString()}>{formattedDate}</time>
-          <span aria-hidden="true">·</span>
-          <span>{readingTime}</span>
-        </div>
-
-        <a href={href} class="block focus-visible:outline-none">
-          <Heading
-            transition:name={toTransitionName(id)}
-            class="font-editorial text-foreground group-hover:text-accent text-[1.6rem] leading-[1.4] font-bold transition-colors duration-200"
-          >
-            {title}
-          </Heading>
-          <span class="absolute inset-0" aria-hidden="true" />
-        </a>
-
-        <p class="text-muted-foreground line-clamp-2 text-[0.94rem] leading-[1.8]">
-          {description}
-        </p>
-      </div>
-
-      <div class="mt-5 flex items-center justify-between gap-2 pt-3 border-t border-border/60">
-        <div class="flex flex-wrap gap-2">
-          {tags.slice(0, 2).map(tag => (
-            <span class="text-muted-foreground text-xs">
-              #{tag}
-            </span>
-          ))}
-        </div>
-        <IconArrowRight
-          class="text-muted-foreground group-hover:text-accent size-4 transition-[transform,color] duration-200 group-hover:-translate-x-0.5 rtl:rotate-180"
-          aria-hidden="true"
-        />
-      </div>
-    </article>
-  ) : (
-    <li class="border-border/80 border-b last:border-b-0">
-      <article class="group relative grid grid-cols-1 gap-1.5 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6 sm:py-6">
-        <div class="font-meta text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs sm:flex-col sm:items-start sm:gap-1 sm:pt-2">
-          <time datetime={displayDate.toISOString()}>{formattedDate}</time>
-          <span class="sm:hidden" aria-hidden="true">·</span>
-          <span class="text-[11px] opacity-80">{readingTime}</span>
-        </div>
-
-        <div class="min-w-0 space-y-2">
-          <a
-            href={href}
-            class="inline-flex items-baseline gap-2 focus-visible:outline-none"
-          >
-            <Heading
-              transition:name={toTransitionName(id)}
-              class="font-editorial text-foreground group-hover:text-accent text-[1.6rem] leading-[1.4] font-bold transition-colors duration-150 sm:text-[1.7rem]"
-            >
-              {title}
-            </Heading>
-            <span class="absolute inset-0" aria-hidden="true" />
-          </a>
-
-          <p class="text-muted-foreground line-clamp-2 text-[0.96rem] leading-[1.82]">
+    <div class="min-w-0 space-y-1">
+      <a href={href} class="block focus-visible:outline-none">
+        <Heading
+          transition:name={toTransitionName(id)}
+          class="font-editorial text-foreground group-hover:text-accent text-[1.45rem] leading-[1.4] font-bold transition-colors duration-150 sm:text-[1.55rem]"
+        >
+          {title}
+        </Heading>
+        <span class="absolute inset-0" aria-hidden="true" />
+      </a>
+      {
+        description && (
+          <p class="text-muted-foreground line-clamp-1 text-[0.92rem] leading-[1.75]">
             {description}
           </p>
-
-          {tags.length > 0 && (
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-muted-foreground">
-              {tags.slice(0, 3).map(tag => (
-                <span class="group-hover:text-foreground/75 transition-colors">
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </article>
-    </li>
-  )
-}
+        )
+      }
+    </div>
+  </article>
+</li>

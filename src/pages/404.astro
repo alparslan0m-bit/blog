@@ -2,7 +2,6 @@
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
@@ -16,25 +15,18 @@ const t = useTranslations(locale);
 
   <main
     id="main-content"
-    class="app-layout flex flex-1 items-center justify-center py-20"
+    class="app-layout flex flex-1 items-center justify-center py-24"
   >
-    <div class="max-w-md space-y-5 text-center">
-      <p class="font-meta text-accent text-xs font-semibold">
-        خطأ 404
-      </p>
-      <h1 class="font-editorial text-foreground text-5xl leading-[1.3] font-bold sm:text-6xl">
-        هذه الصفحة ضاعت بين الهوامش.
+    <div class="space-y-4 text-center">
+      <p class="font-meta text-muted-foreground text-xs">404</p>
+      <h1 class="font-editorial text-foreground text-4xl leading-[1.35] font-bold">
+        هذه الصفحة غير موجودة.
       </h1>
-      <p class="text-muted-foreground text-base leading-[1.85]">
-        المقال أو الرابط الذي تبحث عنه غير موجود هنا — ربما نُقل إلى مكان آخر أو
-        لم يُنشر بعد.
-      </p>
       <div class="pt-2">
         <a
           href={getRelativeLocaleUrl(locale, "")}
-          class="press-subtle bg-foreground text-background hover:bg-accent hover:text-accent-foreground inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors"
+          class="text-muted-foreground hover:text-accent text-sm underline decoration-border underline-offset-4 transition-colors"
         >
-          <IconArrowLeft class="size-4 rtl:rotate-180" aria-hidden="true" />
           {t.notFound.goHome}
         </a>
       </div>

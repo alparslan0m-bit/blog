@@ -17,19 +17,15 @@ const locale = Astro.currentLocale ?? config.site.lang;
   <a
     href={getRelativeLocaleUrl(locale, `tags/${tag}/`)}
     class:list={[
-      "press-subtle inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/65 font-meta transition-[border-color,color,background-color] duration-150",
-      "hover:border-accent/50 hover:bg-accent-soft hover:text-accent",
-      "focus-visible:border-accent focus-visible:text-accent",
-      size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-1.5 text-sm",
+      "text-muted-foreground hover:text-accent font-meta inline-flex items-baseline gap-1 transition-colors duration-150",
+      size === "sm" ? "text-xs" : "text-sm",
     ]}
   >
-    <span class="text-muted-foreground opacity-75" aria-hidden="true">#</span>
+    <span class="opacity-50" aria-hidden="true">#</span>
     <span>{tagName}</span>
     {
       typeof count === "number" && (
-        <span class="bg-background/80 text-muted-foreground ms-0.5 rounded-full px-1.5 py-px text-[11px]">
-          {count}
-        </span>
+        <span class="ms-0.5 text-[11px] opacity-60">({count})</span>
       )
     }
   </a>

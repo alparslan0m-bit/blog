@@ -25,7 +25,7 @@
     }
 
     h2 {
-      @apply mt-12 mb-4 border-b border-border/70 pb-2 text-[1.95rem] leading-[1.45] font-bold;
+      @apply mt-12 mb-4 border-b border-border pb-2 text-[1.8rem] leading-[1.45] font-bold;
     }
 
     h3 {
@@ -155,10 +155,10 @@
     }
 
     blockquote {
-      @apply border-s-2 border-e-0 border-s-accent bg-surface/55 my-7 rounded-e-xl rounded-s-none px-5 py-4 not-italic text-foreground/90;
+      @apply border-s-2 border-e-0 border-s-accent/70 my-7 ps-5 pe-1 py-1 not-italic text-foreground/85;
       font-family: var(--font-display), Georgia, serif;
-      font-size: 1.32rem;
-      line-height: 1.8;
+      font-size: 1.3rem;
+      line-height: 1.85;
     }
 
     blockquote p {

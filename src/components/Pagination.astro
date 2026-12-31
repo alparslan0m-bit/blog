@@ -17,18 +17,18 @@ const t = useTranslations(Astro.currentLocale);
 {
   page.lastPage > 1 && (
     <nav
-      class="app-layout mt-auto flex items-center justify-center gap-3 pt-4 pb-6"
+      class="app-layout mt-auto flex items-center justify-between gap-4 pt-6 pb-4"
       role="navigation"
-      aria-label="Pagination Navigation"
+      aria-label="التنقل بين الصفحات"
     >
       <LinkButton
         disabled={!page.url.prev}
         href={page.url.prev as string}
         class:list={[
-          "press-subtle border-border bg-surface/60 inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium select-none",
+          "text-muted-foreground inline-flex items-center gap-1.5 text-sm select-none transition-colors",
           page.url.prev
-            ? "hover:border-accent/50 hover:text-accent"
-            : "pointer-events-none opacity-40",
+            ? "hover:text-foreground"
+            : "pointer-events-none opacity-35",
         ]}
         aria-label={t.a11y.goToPreviousPage}
       >
@@ -36,7 +36,7 @@ const t = useTranslations(Astro.currentLocale);
         {t.pagination.prev}
       </LinkButton>
 
-      <span class="font-meta text-muted-foreground px-3 text-xs">
+      <span class="font-meta text-muted-foreground text-xs">
         {page.currentPage} / {page.lastPage}
       </span>
 
@@ -44,10 +44,10 @@ const t = useTranslations(Astro.currentLocale);
         disabled={!page.url.next}
         href={page.url.next as string}
         class:list={[
-          "press-subtle border-border bg-surface/60 inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium select-none",
+          "text-muted-foreground inline-flex items-center gap-1.5 text-sm select-none transition-colors",
           page.url.next
-            ? "hover:border-accent/50 hover:text-accent"
-            : "pointer-events-none opacity-40",
+            ? "hover:text-foreground"
+            : "pointer-events-none opacity-35",
         ]}
         aria-label={t.a11y.goToNextPage}
       >
