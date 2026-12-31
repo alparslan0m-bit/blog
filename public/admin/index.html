@@ -6,6 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="شيهو 27" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -16,8 +17,80 @@
       type="application/yaml"
       rel="cms-config-url"
     />
+    <style>
+      #cms-status {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.5rem;
+        direction: rtl;
+        text-align: center;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #333;
+        background: #faf9f6;
+      }
+      #cms-status pre {
+        max-width: 100%;
+        overflow: auto;
+        direction: ltr;
+        text-align: left;
+        font-size: 12px;
+        padding: 0.75rem;
+        border-radius: 8px;
+        background: #f0eee9;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+    </style>
   </head>
   <body data-pagefind-ignore="all">
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <div id="cms-status">جاري تحميل لوحة التحكم...</div>
+    <script data-cfasync="false">
+      (function () {
+        const statusEl = document.getElementById("cms-status");
+        const isMounted = () => !!document.querySelector(".sui.app-shell");
+        const showError = (msg) => {
+          if (!statusEl || isMounted()) return;
+          statusEl.innerHTML =
+            "<strong>تعذّر تحميل لوحة التحكم</strong><pre></pre>";
+          statusEl.querySelector("pre").textContent = String(msg);
+        };
+        const hideStatus = () => {
+          if (statusEl) statusEl.remove();
+        };
+
+        window.addEventListener("error", (e) => {
+          showError(e.message || e.error || "Unknown script error");
+        });
+        window.addEventListener("unhandledrejection", (e) => {
+          showError(e.reason || "Unhandled promise rejection");
+        });
+
+        const script = document.createElement("script");
+        script.setAttribute("data-cfasync", "false");
+        script.src = "https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js";
+        script.onerror = () =>
+          showError("Failed to load " + script.src);
+        script.onload = () => {
+          const check = setInterval(() => {
+            if (isMounted()) {
+              clearInterval(check);
+              hideStatus();
+            }
+          }, 150);
+          setTimeout(() => {
+            clearInterval(check);
+            if (!isMounted()) {
+              showError("Script loaded, but CMS UI did not mount.");
+            }
+          }, 15000);
+        };
+        document.body.appendChild(script);
+      })();
+    </script>
   </body>
 </html>
