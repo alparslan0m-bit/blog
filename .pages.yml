@@ -58,7 +58,7 @@ content:
         label: الوسوم
         type: string
         list: true
-        description: "يُستبدل بقيمة `others` تلقائياً عند ترك القائمة فارغة."
+        description: "يُستبدل بوسم `عام` تلقائياً عند ترك القائمة فارغة."
       - name: ogImage
         label: صورة المشاركة
         type: image
