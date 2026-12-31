@@ -97,7 +97,7 @@
 }
 
 .stagger-in > * {
-  animation: editorial-rise 300ms var(--ease-out-strong) both;
+  animation: editorial-rise 300ms var(--ease-out-strong) backwards;
 }
 .stagger-in > *:nth-child(1) {
   animation: none;

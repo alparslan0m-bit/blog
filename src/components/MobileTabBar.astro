@@ -20,7 +20,8 @@ const tabs = [
 
 <nav
   id="mobile-tab-bar"
-  transition:persist
+  transition:persist="mobile-tab-bar"
+  transition:animate="none"
   aria-label="التنقل السفلي"
   class="ios-tab-bar sm:hidden"
   data-pagefind-ignore
@@ -120,7 +121,7 @@ const tabs = [
   .ios-tab-bar {
     position: fixed;
     inset-inline: 0.875rem;
-    inset-block-end: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
     z-index: 45;
     pointer-events: none;
     user-select: none;
