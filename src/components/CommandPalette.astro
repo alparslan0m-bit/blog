@@ -3,15 +3,13 @@ import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getUniqueTags } from "@/utils/getUniqueTags";
 import config from "@/config";
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const allPosts = getSortedPosts(await getCollection("posts"));
-const allTags = getUniqueTags(allPosts);
 
 type PaletteItem = {
-  type: "page" | "post" | "tag";
+  type: "page" | "post";
   title: string;
   subtitle: string;
   href: string;
@@ -33,13 +31,6 @@ const pageItems: PaletteItem[] = [
     subtitle: `تصفّح جميع التدوينات (${allPosts.length})`,
     href: getRelativeLocaleUrl(locale, "posts"),
     keywords: "التدوينات اليوميات المقالات posts journal",
-  },
-  {
-    type: "page",
-    title: "الوسوم",
-    subtitle: `${allTags.length} موضوعاً`,
-    href: getRelativeLocaleUrl(locale, "tags"),
-    keywords: "الوسوم tags topics",
   },
   ...(config.features.showArchives
     ? [
@@ -70,18 +61,10 @@ const postItems: PaletteItem[] = allPosts.map(post => ({
   title: post.data.title,
   subtitle: post.data.description,
   href: getPostUrl(post.id, post.filePath, locale),
-  keywords: `${post.data.title} ${post.data.description} ${post.data.tags.join(" ")}`,
+  keywords: `${post.data.title} ${post.data.description}`,
 }));
 
-const tagItems: PaletteItem[] = allTags.map(({ tag, tagName }) => ({
-  type: "tag",
-  title: `#${tagName}`,
-  subtitle: "عرض التدوينات تحت هذا الوسم",
-  href: getRelativeLocaleUrl(locale, `tags/${tag}/`),
-  keywords: `وسم موضوع ${tagName} ${tag}`,
-}));
-
-const paletteData = [...postItems, ...pageItems, ...tagItems];
+const paletteData = [...postItems, ...pageItems];
 const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
 ---
 
@@ -113,7 +96,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
       type="text"
       autocomplete="off"
       spellcheck="false"
-      placeholder="ابحث في التدوينات أو الوسوم..."
+      placeholder="ابحث في التدوينات..."
       class="w-full bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
     />
     <kbd
@@ -161,7 +144,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
 
 <script>
   type PaletteItem = {
-    type: "page" | "post" | "tag";
+    type: "page" | "post";
     title: string;
     subtitle: string;
     href: string;
@@ -190,7 +173,6 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
     const groupLabel: Record<PaletteItem["type"], string> = {
       post: "التدوينات",
       page: "الصفحات",
-      tag: "الوسوم",
     };
 
     const escapeHtml = (str: string) =>
@@ -212,7 +194,6 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
         : [
             ...items.filter(i => i.type === "post").slice(0, 5),
             ...items.filter(i => i.type === "page"),
-            ...items.filter(i => i.type === "tag").slice(0, 6),
           ];
 
       activeIndex = 0;
@@ -227,7 +208,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
         return;
       }
 
-      const order: PaletteItem["type"][] = ["post", "page", "tag"];
+      const order: PaletteItem["type"][] = ["post", "page"];
       let globalIdx = 0;
       let html = "";
 
@@ -242,9 +223,7 @@ const jsonPayload = JSON.stringify(paletteData).replace(/</g, "\\u003c");
           const icon =
             type === "post"
               ? `<svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`
-              : type === "tag"
-                ? `<svg class="size-4 shrink-0 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/></svg>`
-                : `<svg class="size-4 shrink-0 text-muted-foreground rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>`;
+              : `<svg class="size-4 shrink-0 text-muted-foreground rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>`;
 
           html += `
             <a

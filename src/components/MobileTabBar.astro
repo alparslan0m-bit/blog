@@ -6,7 +6,6 @@ const locale = Astro.currentLocale ?? config.site.lang;
 const homeHref = getRelativeLocaleUrl(locale, "");
 const postsHref = getRelativeLocaleUrl(locale, "posts");
 const archivesHref = getRelativeLocaleUrl(locale, "archives");
-const tagsHref = getRelativeLocaleUrl(locale, "tags");
 const adminHref = "/admin/";
 
 const tabs = [
@@ -15,7 +14,6 @@ const tabs = [
   ...(config.features.showArchives
     ? [{ id: "archives", label: "الأرشيف", href: archivesHref, reload: false }]
     : []),
-  { id: "tags", label: "الوسوم", href: tagsHref, reload: false },
   { id: "admin", label: "جديد", href: adminHref, reload: true },
 ];
 ---
@@ -74,22 +72,6 @@ const tabs = [
                 </svg>
               </>
             )}
-            {tab.id === "tags" && (
-              <>
-                <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4.5 9.5h15" />
-                  <path d="M4.5 14.5h15" />
-                  <path d="M10 4 7.5 20" />
-                  <path d="M16.5 4 14 20" />
-                </svg>
-                <svg class="icon-filled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4.5 9.5h15" />
-                  <path d="M4.5 14.5h15" />
-                  <path d="M10 4 7.5 20" />
-                  <path d="M16.5 4 14 20" />
-                </svg>
-              </>
-            )}
             {tab.id === "admin" && (
               <>
                 <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -119,7 +101,6 @@ const tabs = [
     if (raw === "/") activeId = "home";
     else if (raw.startsWith("/posts")) activeId = "posts";
     else if (raw.startsWith("/archives")) activeId = "archives";
-    else if (raw.startsWith("/tags")) activeId = "tags";
     else if (raw.startsWith("/admin")) activeId = "admin";
 
     bar.querySelectorAll<HTMLAnchorElement>(".ios-tab-item").forEach(link => {

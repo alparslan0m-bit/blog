@@ -73,15 +73,6 @@ const isActive = (path: string) => {
           </a>
         )
       }
-      <a
-        href={getRelativeLocaleUrl(locale, "tags")}
-        class:list={[
-          "nav-link text-muted-foreground hover:text-foreground py-1 text-sm transition-colors duration-150",
-          { "active-nav text-foreground": isActive("/tags") },
-        ]}
-      >
-        {t.nav.tags}
-      </a>
 
       <span class="bg-border h-3.5 w-px" aria-hidden="true"></span>
 

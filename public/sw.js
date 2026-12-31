@@ -1,9 +1,8 @@
-const CACHE_NAME = "sheho27-v1";
+const CACHE_NAME = "sheho27-v2";
 const CORE_SHELL = [
   "/",
   "/posts/",
   "/archives/",
-  "/tags/",
   "/search/",
   "/offline/",
   "/manifest.webmanifest",

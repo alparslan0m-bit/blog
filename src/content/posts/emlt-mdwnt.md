@@ -4,8 +4,6 @@ description: تجربة مختلفة قليل من يخوضها
 pubDatetime: 2026-12-31T03:00:00+02:00
 featured: false
 draft: false
-tags:
-  - عام
 hideEditPost: false
 hideToc: false
 ---

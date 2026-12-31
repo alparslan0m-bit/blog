@@ -66,12 +66,6 @@ collections:
         widget: boolean
         required: false
         default: false
-      - name: tags
-        label: الوسوم
-        widget: list
-        required: false
-        default: ["عام"]
-        hint: "يُستبدل بوسم عام تلقائياً عند ترك القائمة فارغة."
       - name: ogImage
         label: صورة المشاركة
         widget: image

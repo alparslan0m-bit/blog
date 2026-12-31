@@ -4,7 +4,6 @@ export default {
   nav: {
     home: "الرئيسية",
     posts: "التدوينات",
-    tags: "الوسوم",
     about: "",
     archives: "الأرشيف",
     search: "بحث",
@@ -15,7 +14,6 @@ export default {
     sharePostIntro: "",
     sharePostOn: "",
     sharePostViaEmail: "",
-    tagLabel: "الوسوم",
     backToTop: "العودة للأعلى",
     tableOfContents: "المحتويات",
     goBack: "رجوع",
@@ -39,12 +37,6 @@ export default {
     allRightsReserved: "",
   },
   pages: {
-    tagTitle: "وسم",
-    tagDesc: "جميع التدوينات تحت وسم",
-
-    tagsTitle: "الوسوم",
-    tagsDesc: "الموضوعات المستخدمة في التدوينات.",
-
     postsTitle: "التدوينات",
     postsDesc: "جميع اليوميات والملاحظات.",
 

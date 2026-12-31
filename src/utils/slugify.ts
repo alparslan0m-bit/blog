@@ -4,7 +4,7 @@ import slugify from "slugify";
 const hasNonLatin = (str: string): boolean => /[^\x00-\x7F]/.test(str);
 
 /**
- * Slugify a string cleanly for both Arabic/non-Latin and Latin tags:
+ * Slugify a string cleanly for both Arabic/non-Latin and Latin slugs:
  * - Arabic / non-Latin: strips tashkeel (diacritics) and collapses separators to "-"
  * - Latin: standard lowercase slugify
  */
@@ -22,5 +22,3 @@ export const slugifyStr = (str: string): string => {
   }
   return slugify(str, { lower: true });
 };
-
-export const slugifyAll = (arr: string[]) => arr.map(str => slugifyStr(str));
